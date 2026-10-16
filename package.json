@@ -1,0 +1,14 @@
+{
+  "name": "fetchd-prototype-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fetchd high-fidelity interactive prototype and developer reference (72 screens, build specs, flows).",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/gen-inventory.mjs && node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs",
+    "start": "npm run build && node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,111 @@
+/* Phase 2–3 — Rookie onboarding and verification (50-rookie-verify.js). All classes prefixed rv-. */
+.rv-mini{height:20px;font-size:11px;padding:0 7px}
+.rv-okline{color:var(--success);font-weight:700;display:flex;gap:4px;align-items:center}
+.rv-num{font-family:var(--font-display);font-weight:600;letter-spacing:.06em}
+.rv-num::placeholder{letter-spacing:.04em;font-weight:500;color:var(--muted)}
+.rv-mask{font-family:var(--font-display);font-weight:700;letter-spacing:.08em;white-space:nowrap}
+.rv-chips .chip{min-height:44px}
+
+/* intro */
+.rv-hero{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:72px 72px;gap:10px;margin-top:6px}
+.rv-hero>span{border-radius:16px;display:flex;align-items:center;justify-content:center}
+.rv-hero-a{grid-row:span 2;background:var(--ink)}
+.rv-hero-b{background:var(--accent-soft);color:var(--accent-text);flex-direction:column;gap:0}
+.rv-hero-b .small{font-weight:800}
+.rv-hero-c{background:var(--trades);gap:14px}
+.rv-needs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rv-need{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border)}
+.rv-need.off{opacity:.55}
+.rv-need-ic,.rv-row-ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text);display:flex;align-items:center;justify-content:center;flex:none}
+.rv-min{font-weight:800;white-space:nowrap;padding-top:2px}
+
+/* skills */
+.rv-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rv-skill{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:120px;padding:12px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.rv-skill:hover{border-color:var(--accent)}
+.rv-skill[aria-pressed="true"]{border:2px solid var(--ink);background:#FFF8F0;padding:11.5px}
+.rv-skill[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.rv-skill b{font-size:15px;line-height:1.2}
+.rv-skill-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.rv-skill-tick{position:absolute;top:10px;right:10px;color:var(--muted)}
+.rv-skill[aria-pressed="true"] .rv-skill-tick{color:var(--success)}
+
+/* work area */
+.rv-stepper{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:var(--ink);color:var(--on-dark);padding:3px}
+.rv-stepper button{width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.rv-stepper button[aria-disabled="true"]{opacity:.35;cursor:not-allowed}
+.rv-stepper b{min-width:24px;text-align:center;font-family:var(--font-display);font-size:17px}
+.rv-map{height:210px}
+.rv-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:999px;background:rgba(242,153,74,.18);border:2px dashed var(--accent-text);transition:width .25s,height .25s}
+.rv-maplbl{position:absolute;left:10px;bottom:10px;background:var(--surface);padding:5px 10px;border-radius:10px;font-weight:800;display:flex;gap:4px;align-items:center}
+@media (prefers-reduced-motion:reduce){.rv-ring{transition:none}}
+
+/* status */
+.rv-row{align-items:center}
+.rv-row.done .rv-row-ic{background:var(--success);color:#fff}
+.rv-row.review .rv-row-ic{background:var(--warning-soft);color:#854D0E}
+.rv-row.failed{border-color:var(--danger)}
+.rv-row.failed .rv-row-ic{background:var(--danger-soft);color:var(--danger)}
+.rv-setup{padding-top:6px;border-top:1px solid var(--border)}
+.rv-setup .link{min-height:44px;padding:0 4px}
+
+/* prototype controls: clearly not part of the app */
+.rv-demo{margin-top:16px;padding:12px;border-radius:var(--r-md);border:1.5px dashed var(--muted);background:transparent;display:flex;flex-direction:column;gap:8px}
+.rv-demo-k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.rv-demo .seg button{min-height:44px;font-size:13px}
+.rv-demo .btn.sm{background:var(--surface)}
+
+/* KYC provider window */
+.rv-prov{border-radius:var(--r-lg);border:1.5px solid var(--border);background:var(--surface);overflow:hidden}
+.rv-prov-top{display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--ink);color:var(--on-dark);font-size:13px;font-weight:800}
+.rv-prov-top .small{color:var(--on-dark-muted)}
+.rv-prov-body{padding:16px 14px 6px}
+
+/* selfie */
+.rv-vf{background:radial-gradient(circle at 50% 35%,#5A6474 0%,#2A313C 60%,#161B22 100%);height:360px}
+.rv-vf.dark{background:radial-gradient(circle at 50% 40%,#262B33 0%,#101318 70%)}
+.rv-oval{width:190px;height:250px;border-radius:50%;border:4px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 999px rgba(14,18,24,.35);transition:border-color .2s}
+.rv-oval.live{border-color:var(--accent);animation:rvPulse 1.2s ease-in-out infinite}
+.rv-oval.ok{border-color:var(--success)}
+.rv-oval.bad{border-color:var(--danger)}
+.rv-face .ms{font-size:150px;color:#C9B8A6;transition:transform .5s}
+.rv-vf.dark .rv-face .ms{color:#3A3631}
+.rv-face.turn .ms{transform:perspective(300px) rotateY(-32deg) translateX(-8px)}
+.rv-face.blink .ms{animation:rvBlink .65s ease-in-out 2}
+.rv-prompt{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(27,36,48,.85);color:#fff;font-size:14px;font-weight:800;padding:9px 14px;border-radius:999px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.rv-dots{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.rv-dots span{width:26px;height:5px;border-radius:999px;background:rgba(255,255,255,.35)}
+.rv-dots span.on{background:var(--accent)}
+@keyframes rvPulse{50%{box-shadow:0 0 0 999px rgba(14,18,24,.35),0 0 0 8px rgba(242,153,74,.35)}}
+@keyframes rvBlink{50%{transform:scaleY(.86)}}
+@media (prefers-reduced-motion:reduce){.rv-oval.live,.rv-face.blink .ms{animation:none}.rv-face .ms{transition:none}}
+
+/* PAN and bank */
+.rv-fs{border:0;margin:0;padding:0;min-width:0}
+.rv-fs:disabled .input{background:var(--sand);color:var(--muted)}
+.rv-res{padding:12px 14px}
+.rv-res.ok{border-color:var(--success);background:var(--success-soft)}
+.rv-res.warn{border-color:var(--warning);background:#FFF8E1}
+.rv-bankline{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--success-soft);color:#23603D}
+.rv-bankline b{font-size:14px}
+
+/* licence */
+.rv-addrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.rv-licprev{display:block;width:100%}
+.rv-licshot{background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),transparent 55%),linear-gradient(160deg,var(--trades),#9AAE9E)}
+.rv-pdf{border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center}
+.rv-docframe{width:84%;height:62%;border-radius:14px;border:3px dashed rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
+.rv-doccard{width:86%;height:78%;border-radius:10px;background:linear-gradient(135deg,#E1F0E6,#C9DDCF);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:0 18px;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:rotate(-3deg)}
+.rv-docline{display:block;width:70%;height:8px;border-radius:999px;background:rgba(35,96,61,.35)}
+.rv-docline.s{width:45%}
+
+/* strikes */
+.rv-stand{display:flex;flex-direction:column;gap:8px}
+.rv-stand.ok{background:var(--success-soft);border-color:transparent;color:#23603D}
+.rv-stand.warn{background:var(--warning-soft);border-color:transparent;color:#854D0E}
+.rv-stand.bad{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+.rv-stand .body{color:var(--ink)}
+.rv-meter3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.rv-meter3 span{height:10px;border-radius:999px;background:rgba(27,36,48,.12)}
+.rv-meter3 span.on{background:var(--danger)}
+.rv-strike.old{opacity:.7}

@@ -1,0 +1,5 @@
+# Cloudflare Pages project config (used by Git-connected builds and `npx wrangler pages deploy`).
+# Build command in the Pages dashboard: npm run build   ·   Node version: 20
+name = "fetchd-prototype"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-01"
