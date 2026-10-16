@@ -37,7 +37,9 @@ Connecting a repo deploys it straight away, before any login exists. So the **fi
 
 **A. Create the Pages project with a placeholder build**
 
-1. In the Cloudflare dashboard, go to **Workers & Pages › Create › Pages › Import an existing Git repository**. If you only see a Workers form, use the **Pages** tab or the "Looking to deploy Pages?" link.
+1. In the Cloudflare dashboard, go to **Workers & Pages › Create**. Use the **Pages** tab, or the "Looking to deploy Pages? Get started" link at the bottom, then choose **Import an existing Git repository**.
+
+   > **Not the Workers form.** If the setup page has a **Deploy command** field (`npx wrangler deploy`), it is creating a *Worker*, not a Pages site. That fails with "Missing entry-point to Worker script or to assets directory", because `wrangler.toml` is Pages config. Don't fix it by adding `[assets]` to `wrangler.toml`. That would publish the site on `*.workers.dev`, outside the Access setup below. Delete that Worker under **Workers & Pages › (worker) › Settings › Delete** and start again from the Pages tab. Pages projects have no deploy command, and their URLs end in `.pages.dev`.
 2. Connect GitHub and give the Cloudflare app access to **only** `vsmokshaa/fetchd-mock-model`. Then pick that repo.
 3. Use these settings:
    - Project name: `fetchd-prototype`. It must match `name` in `wrangler.toml`.
