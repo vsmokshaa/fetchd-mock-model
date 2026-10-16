@@ -12,7 +12,7 @@ Every screen has its own link, such as `#/p-review` or `#/a-disputes`. Opening a
 
 ## Run it locally
 
-You need Node 18 or newer. There are no npm dependencies.
+You need Node 18 or newer (CI and Cloudflare use Node 22). There are no npm dependencies.
 
 ```bash
 npm start

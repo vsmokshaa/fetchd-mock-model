@@ -33,22 +33,43 @@ git push -u origin main
 
 ## 3. Cloudflare Pages + Access (recommended)
 
-1. In the Cloudflare dashboard, go to **Workers & Pages › Create › Pages › Connect to Git** and pick the private repo.
-2. Use these build settings:
+Connecting a repo deploys it straight away, before any login exists. So the **first** deploy publishes only a one-line placeholder page. The real build is switched on after Access is protecting the URL.
+
+**A. Create the Pages project with a placeholder build**
+
+1. In the Cloudflare dashboard, go to **Workers & Pages › Create › Pages › Import an existing Git repository**. If you only see a Workers form, use the **Pages** tab or the "Looking to deploy Pages?" link.
+2. Connect GitHub and give the Cloudflare app access to **only** `vsmokshaa/fetchd-mock-model`. Then pick that repo.
+3. Use these settings:
+   - Project name: `fetchd-prototype`. It must match `name` in `wrangler.toml`.
+   - Production branch: `main`
    - Framework preset: **None**
-   - Build command: `npm run build`
+   - Build command (placeholder): `mkdir -p dist && echo "Fetchd prototype: access not configured yet" > dist/index.html`
    - Build output directory: `dist`
-   - Environment variable: `NODE_VERSION` = `20`. The repo also has `.nvmrc` set to 20.
-   - `wrangler.toml` in the repo already sets the project name (`fetchd-prototype`) and the output directory (`dist`). Cloudflare reads it automatically.
-3. Deploy. You get `https://<project>.pages.dev`. Every push to `main` redeploys it, and pull requests get preview URLs.
-4. Lock it down: open the project's **Settings › General › Access policy** and choose **Enable**. This creates a Cloudflare Access application for the preview URLs (`*.<project>.pages.dev`).
-5. In **Zero Trust › Access › Applications**, edit that application:
-   - Add the production hostname `<project>.pages.dev` (and any custom domain) as well, so production is protected too. Check this step in the checklist below.
-   - Then edit the policy:
-   - Action **Allow**
-   - Include **Emails ending in** `@yourcompany.com`, or list individual emails
-   - Login method: **One-time PIN**, or your Google or Microsoft SSO
-6. Optional: add a custom domain such as `prototype.fetchd.in` under **Custom domains**, and make sure the Access application covers it.
+   - Environment variable: `NODE_VERSION` = `22`. The repo also has `.nvmrc` set to 22.
+4. Save and deploy. Note the URL: `https://fetchd-prototype.pages.dev`, or with a suffix if that name is taken.
+
+**B. Lock it with Cloudflare Access**
+
+1. Open **Zero Trust** from the dashboard sidebar.
+   - The first time, pick a team name; it becomes `<team>.cloudflareaccess.com`.
+   - Choose the **Free** plan. Cloudflare may ask for a payment method even for the $0 plan.
+2. Go to **Access › Applications › Add an application › Self-hosted**. Fill in:
+   - Name: `Fetchd prototype`
+   - Session duration: `24 hours`
+   - Public hostnames (add both):
+     - `fetchd-prototype.pages.dev`, the production site
+     - `*.fetchd-prototype.pages.dev`, for preview and branch deployments
+   - Policy: name it `Fetchd team` and set Action to **Allow**. Under Include, use **Emails** with each teammate's address, or **Emails ending in** `@yourcompany.com`.
+   - Login methods: **One-time PIN** (it emails a code), plus Google or Microsoft if you connect one.
+3. Save, then open the Pages project's **Settings › General › Access policy** and check it shows as enabled.
+
+**C. Verify that signed-out visitors are blocked, then switch to the real build**
+
+1. Signed out (in a private window, or with `curl -sI https://fetchd-prototype.pages.dev/`), the site redirects to `<team>.cloudflareaccess.com`. Check a preview URL too, such as `https://<hash>.fetchd-prototype.pages.dev`. **Don't continue until both are blocked.**
+2. Go to **Settings › Build** and change the build command to `npm run build`. The output directory stays `dist`.
+3. Go to **Deployments › Retry deployment** (or push a commit). The real prototype replaces the placeholder behind the same login.
+
+**Optional:** add a custom domain such as `prototype.fetchd.in` under **Custom domains**, then add that hostname to the Access application **before** sharing it.
 
 The `public/_headers` file is applied automatically and sets:
 - a strict Content Security Policy: no outgoing connections, only Google Fonts allowed
