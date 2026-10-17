@@ -8,7 +8,13 @@
     "build": "node scripts/gen-inventory.mjs && node scripts/build.mjs",
     "check": "node scripts/check.mjs",
     "serve": "node scripts/serve.mjs",
-    "start": "npm run build && node scripts/serve.mjs"
+    "start": "npm run build && node scripts/serve.mjs",
+    "cf:login": "npx --yes wrangler@4 login",
+    "cf:create": "npx --yes wrangler@4 pages project create fetchd-prototype --production-branch main",
+    "deploy:placeholder": "npx --yes wrangler@4 pages deploy deploy/placeholder --project-name fetchd-prototype --branch main --commit-dirty=true",
+    "deploy": "node scripts/deploy.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

@@ -35,6 +35,28 @@ git push -u origin main
 
 Connecting a repo deploys it straight away, before any login exists. So the **first** deploy publishes only a one-line placeholder page. The real build is switched on after Access is protecting the URL.
 
+**A2. Or deploy from your own computer (Direct Upload)**
+
+Use this instead of A if you'd rather deploy with Cloudflare's `wrangler` tool from your computer than let Cloudflare build from GitHub. A Direct Upload project can't be connected to Git later. Each deploy is a command you run.
+
+```bash
+npm run cf:login
+npm run cf:create
+npm run deploy:placeholder
+```
+
+- `cf:login` opens your browser to authorise wrangler on your Cloudflare account.
+- `cf:create` creates the Pages project `fetchd-prototype` and prints its `*.pages.dev` URL.
+- `deploy:placeholder` uploads only `deploy/placeholder/`: one sentence, with no prototype content.
+
+Then do steps B and C.1 below. Once signed-out visitors are blocked, deploy the real build:
+
+```bash
+npm run deploy -- https://fetchd-prototype.pages.dev
+```
+
+`scripts/deploy.mjs` first requests the URL signed out. **It refuses to deploy unless Cloudflare redirects to the `<team>.cloudflareaccess.com` login.** It then runs the build and the checks, and uploads `dist/`. Use the exact URL that `cf:create` printed.
+
 **A. Create the Pages project with a placeholder build**
 
 1. In the Cloudflare dashboard, go to **Workers & Pages › Create**. Use the **Pages** tab, or the "Looking to deploy Pages? Get started" link at the bottom, then choose **Import an existing Git repository**.
