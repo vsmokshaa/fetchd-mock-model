@@ -49,7 +49,7 @@ screen('chat', {
       bar: `${blocked ? `<div class="notice" role="alert" style="background:var(--warning-soft);color:#854D0E;padding:10px 12px">${icon('block')}<span>Message not sent: phone numbers, emails and links are hidden to keep you both safe. ${m.call ? 'Use the call button; your number stays private.' : ''}</span></div>` : ''}
         <div class="row" style="gap:8px"><label class="ib" tabindex="0" role="button" data-keyclick aria-label="Send a photo">${icon('add_photo_alternate')}<input type="file" accept="image/*" class="sr" data-chatfile></label>
           <input class="input" id="chat-in" style="height:48px;flex:1;min-width:0" placeholder="Message" value="${esc(draft)}" data-model="ui.chatDraft" data-after="chatTyped" autocomplete="off" aria-label="Message">
-          <button class="ib" style="background:var(--accent);border-color:var(--accent)" data-act="chatSend" ${draft.trim() ? '' : 'aria-disabled="true"'} data-why="Type a message" aria-label="Send">${icon('send')}</button></div>`
+          <button class="ib" style="background:var(--accent);border-color:var(--accent-text)" data-act="chatSend" ${draft.trim() ? '' : 'aria-disabled="true"'} data-why="Type a message" aria-label="Send">${icon('send')}</button></div>`
     };
   },
   spec: {

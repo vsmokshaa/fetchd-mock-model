@@ -97,8 +97,8 @@ const DATA = {
     { id: 'ad-parents', label: 'Parents', line: '22 Kalakshetra Rd, Thiruvanmiyur side', area: 'Adyar', pin: '600020' }
   ],
   promos: [
-    { id: 'pr-first', kick: 'New on Fetchd', title: 'First gig, no booking fee', sub: 'Paid gigs are held safely until the work is done.', bg: 'linear-gradient(135deg,#1B2430 0%,#2E3F55 100%)', ink: '#F7F5EF', icon: 'verified_user' },
-    { id: 'pr-ac', kick: 'Before the monsoon', title: 'AC service from ₹549', sub: 'Was ₹799. Licensed technicians near you.', bg: 'linear-gradient(135deg,#F2994A 0%,#F7C78E 100%)', ink: '#1B2430', icon: 'ac_unit', cat: 'ac' },
+    { id: 'pr-first', kick: 'New on Fetchd', title: 'First gig, no booking fee', sub: 'Paid gigs are held safely until the work is done.', bg: 'linear-gradient(135deg,#123E3C 0%,#2E3F55 100%)', ink: '#F1FAF8', icon: 'verified_user' },
+    { id: 'pr-ac', kick: 'Before the monsoon', title: 'AC service from ₹549', sub: 'Was ₹799. Licensed technicians near you.', bg: 'linear-gradient(135deg,#D6FA72 0%,#F7C78E 100%)', ink: '#123E3C', icon: 'ac_unit', cat: 'ac' },
     { id: 'pr-logo', kick: 'For small shops', title: 'Logo in 3 days, ₹1,499', sub: 'Three concepts and two change rounds.', bg: 'linear-gradient(135deg,#FDE2EC 0%,#F9B9CF 100%)', ink: '#5B0F2E', icon: 'palette', cat: 'design' }
   ],
   slots: ['8:00 am', '10:00 am', '12:00 pm', '2:00 pm', '4:00 pm', '6:00 pm'],

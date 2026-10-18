@@ -211,7 +211,7 @@ function renderMenu() {
   const m = $('#menu');
   if (!m.dataset.built) {
     m.dataset.built = '1';
-    m.innerHTML = `<div class="menu-head"><div class="menu-brand"><svg width="34" height="34" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#1B2430"/><path d="M24 44V24a8 8 0 0 1 8-8h5" fill="none" stroke="#F7F5EF" stroke-width="6" stroke-linecap="round"/><path d="M17 29h15" stroke="#F7F5EF" stroke-width="6" stroke-linecap="round"/><circle cx="41" cy="41" r="5" fill="#F2994A"/></svg><h1>Fetchd · App</h1></div>
+    m.innerHTML = `<div class="menu-head"><div class="menu-brand"><svg width="34" height="34" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#123E3C"/><path d="M24 44V24a8 8 0 0 1 8-8h5" fill="none" stroke="#F1FAF8" stroke-width="6" stroke-linecap="round"/><path d="M17 29h15" stroke="#F1FAF8" stroke-width="6" stroke-linecap="round"/><circle cx="41" cy="41" r="5" fill="#D6FA72"/></svg><h1>Fetchd · App</h1></div>
       <p>Partner, Rookie and admin flows for the ${esc(DATA.city)} pilot. A high-fidelity mockup: tap through the phone, or jump to any screen. The panel on the right is the <b>build spec</b>: data, behaviour, what is fixture, validation and edge cases. Why screens look this way, and what is still open, is under <b>Reference</b>. Phase tags are the build phases in the GigLoop backlog.</p>
       <div class="menu-tools"><button class="pill-btn" id="menuToggle" aria-expanded="false" aria-controls="menuGroups">${icon('menu')}All screens</button><button class="pill-btn" data-site="reset">${icon('restart_alt')}Reset session</button></div></div><div id="menuGroups"></div>`;
     m.classList.add('closed');

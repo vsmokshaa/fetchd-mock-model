@@ -8,16 +8,16 @@
 .msg.typing i{width:7px;height:7px;border-radius:999px;background:var(--muted);animation:blink 1s infinite}
 .msg.typing i:nth-child(2){animation-delay:.2s}.msg.typing i:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
-.vid{position:relative;height:340px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#2E3F55,#1B2430)}
+.vid{position:relative;height:340px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#2E3F55,#123E3C)}
 .vid-them{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .vid-l{position:absolute;left:12px;bottom:12px;color:#fff;font-weight:700;font-size:13px;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
-.vid-me{position:absolute;right:12px;top:12px;width:92px;height:124px;border-radius:12px;background:linear-gradient(160deg,#F7C78E,#F2994A);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--ink);border:2px solid #fff}
+.vid-me{position:absolute;right:12px;top:12px;width:92px;height:124px;border-radius:12px;background:linear-gradient(160deg,#F7C78E,#D6FA72);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--ink);border:2px solid #fff}
 .vid-me.off{background:#3A4A60}
 .callbtn{width:60px;height:60px;border-radius:999px;border:0;background:var(--sand);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .callbtn.on{background:var(--ink);color:var(--on-dark)}
 .callbtn.end{background:var(--danger);color:#fff}
-.av.ringing{box-shadow:0 0 0 0 rgba(242,153,74,.6);animation:ring 1.4s infinite}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgba(242,153,74,.6)}100%{box-shadow:0 0 0 22px rgba(242,153,74,0)}}
+.av.ringing{box-shadow:0 0 0 0 rgba(214,250,114,.6);animation:ring 1.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(214,250,114,.6)}100%{box-shadow:0 0 0 22px rgba(214,250,114,0)}}
 .sos-big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:150px;height:150px;margin:18px auto 10px;border-radius:999px;border:0;background:var(--danger);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 0 0 10px rgba(197,48,48,.15),0 10px 24px rgba(197,48,48,.35)}
 .sos-count{width:120px;height:120px;border-radius:999px;background:var(--danger);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:56px;font-weight:700}
 .ntf{align-items:flex-start}

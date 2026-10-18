@@ -747,8 +747,8 @@ const ADMIN = (() => {
             ${list.map(u => { const rr = rRating(u); const st = strikesOf(u.id).filter(s => s.live).length;
               return `<tr><th scope="row"><button class="ad-rowbtn row" data-act="adSet" data-arg="u.sel=${u.id}">${av(u, 34)}<span class="col"><b>${esc(u.name)}</b><small>${u.id}${u.business ? ' · Business' : ''}</small></span></button></th>
                 <td class="ad-mono">${esc(u.phone)}</td><td>${u.modes.map(m => tag(m === 'partner' ? 'Partner' : 'Rookie', m === 'partner' ? 't-info' : 't-sand')).join(' ')}</td>
-                <td>${u.pR ? `${icon('star', 'fill', 'font-size:15px;color:var(--accent);vertical-align:-2px')} ${u.pR[0].toFixed(1)} <span class="muted">(${u.pR[1]})</span>` : '<span class="muted">—</span>'}</td>
-                <td>${rr ? `${icon('star', 'fill', 'font-size:15px;color:var(--accent);vertical-align:-2px')} ${rr[0].toFixed(1)} <span class="muted">(${rr[1]})</span>` : '<span class="muted">—</span>'}</td>
+                <td>${u.pR ? `${icon('star', 'fill', 'font-size:15px;color:var(--warning);vertical-align:-2px')} ${u.pR[0].toFixed(1)} <span class="muted">(${u.pR[1]})</span>` : '<span class="muted">—</span>'}</td>
+                <td>${rr ? `${icon('star', 'fill', 'font-size:15px;color:var(--warning);vertical-align:-2px')} ${rr[0].toFixed(1)} <span class="muted">(${rr[1]})</span>` : '<span class="muted">—</span>'}</td>
                 <td>${isRookie(u) ? tag(KYC[u.kyc || 'not_started'][0], KYC[u.kyc || 'not_started'][1]) : '<span class="muted">—</span>'}</td>
                 <td>${isRookie(u) ? (st ? tag(`${st} of ${setting('strikeLimit')}`, st >= setting('strikeLimit') ? 't-bad' : 't-warn') : '0') : '<span class="muted">—</span>'}</td>
                 <td>${tag(ST[u.status][0], ST[u.status][1])}</td><td>${dday(u.joined)}</td></tr>`; }).join('')}</tbody></table>`

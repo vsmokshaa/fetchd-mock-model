@@ -26,12 +26,12 @@
 .fl-lane{fill:var(--site-soft)}
 .fl-lt{font-family:var(--font-display);font-size:15px;font-weight:700;fill:var(--site-ink)}
 .fl-n{stroke-width:1.5}
-.fl-n.scr{fill:#fff;stroke:#1B2430}
+.fl-n.scr{fill:#fff;stroke:#123E3C}
 .fl-n.wide{fill:#EEF3FF;stroke:#1E3A8A}
-.fl-n.sheet{fill:#FCE9D7;stroke:#B35A12;stroke-dasharray:5 4}
-.fl-n.exit{fill:#EDE9DF;stroke:#7A8491}
-.fl-t{font-size:12px;font-weight:800;fill:#1B2430}
-.fl-t.exit{fill:#4A5563;font-weight:700}
+.fl-n.sheet{fill:#E9FBC4;stroke:#087E78;stroke-dasharray:5 4}
+.fl-n.exit{fill:#D8F1EB;stroke:#5E7673}
+.fl-t{font-size:12px;font-weight:800;fill:#123E3C}
+.fl-t.exit{fill:#3E5654;font-weight:700}
 .fl-tag{font-size:10px;font-weight:800;fill:var(--accent-text);text-transform:uppercase;letter-spacing:.05em}
 .fl-e{fill:none;stroke:var(--site-body);stroke-width:1.4}
 .fl-e.ov{stroke-dasharray:2 3}
@@ -40,13 +40,13 @@
 .fl-g{font-size:10.5px;font-weight:700;fill:var(--accent-text);paint-order:stroke;stroke:var(--site-soft);stroke-width:4px;stroke-linejoin:round}
 .fl-a{cursor:pointer}
 .fl-a:hover .fl-n{stroke-width:3}
-.fl-a:focus-visible{outline:none}.fl-a:focus-visible .fl-n{stroke:#F2994A;stroke-width:4}
+.fl-a:focus-visible{outline:none}.fl-a:focus-visible .fl-n{stroke:#D6FA72;stroke-width:4}
 .pill-btn[aria-pressed="true"]{background:var(--site-ink);color:var(--site-card);border-color:var(--site-ink)}
 .dec-search{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--site-border);background:var(--site-card);color:var(--site-body);flex:1 1 220px;max-width:320px}
 .dec-search input{border:0;outline:0;background:transparent;flex:1;min-width:0;color:var(--site-ink);font-size:14px}
 .dec-list{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .dec{display:flex;gap:14px;padding:16px 18px;border:1px solid var(--site-border);border-radius:16px;background:var(--site-card);scroll-margin:80px;transition:box-shadow .4s}
-.dec.flash{box-shadow:0 0 0 3px #F2994A}
+.dec.flash{box-shadow:0 0 0 3px #D6FA72}
 .dec-n{font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--accent-text);min-width:36px}
 .dec h2{font-size:16px;margin:0;color:var(--site-ink)}
 .dec p{margin:6px 0 0;line-height:1.55;color:var(--site-body);font-size:14px}

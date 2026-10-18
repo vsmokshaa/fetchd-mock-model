@@ -9,7 +9,7 @@
 .gsteps li.now{color:var(--ink)}.gsteps li.now span{background:var(--accent)}
 .maps.track{height:300px;margin-top:4px}
 .route{position:absolute;inset:0;width:100%;height:100%}
-.rk-dot{position:absolute;width:40px;height:40px;border-radius:999px;background:var(--ink);color:var(--on-dark);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 0 0 8px rgba(242,153,74,.3);left:76px;top:270px;animation:drive 14s linear forwards}
+.rk-dot{position:absolute;width:40px;height:40px;border-radius:999px;background:var(--ink);color:var(--on-dark);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 0 0 8px rgba(214,250,114,.3);left:76px;top:270px;animation:drive 14s linear forwards}
 .rk-dot.here{animation:none;left:256px;top:86px}
 @keyframes drive{0%{left:76px;top:270px}30%{left:76px;top:186px}75%{left:256px;top:186px}100%{left:256px;top:110px}}
 .bigcode{display:flex;justify-content:center;gap:10px;margin:22px 0}
@@ -29,5 +29,5 @@
 .ms-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
 .ms-grid span{height:54px;border-radius:8px;background:linear-gradient(160deg,#F3E2D3,#E7C9B1);font-size:11px;font-weight:800;color:#5B2A12;display:flex;align-items:flex-end;padding:6px}
 .gigrow{display:block;width:100%;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
-.gigrow:hover{border-color:var(--accent)}
+.gigrow:hover{border-color:var(--accent-text)}
 @media (prefers-reduced-motion:reduce){.rk-dot{animation:none;left:166px;top:186px}}

@@ -23,7 +23,7 @@ How your brief's terms map to Fetchd:
 
 | ID | Name | Ref | Entry points | Exits | Phase |
 |---|---|---|---|---|---|
-| welcome | Welcome (Hire someone / Earn with gigs) | S1 | App launch | login | 1 |
+| welcome | Welcome (Recruiter / Rookie) | S1 | App launch | login | 1 |
 | login | Phone login, +91 and consent | S2 | welcome | otp | 1 |
 | otp | OTP, 6 digits with resend timer | S3 | login | profile [first time] · p-home [returning Partner] · r-find [returning Rookie] | 1 |
 | profile | Basic profile (name, email, photo, city) | S4 | otp [first time] | p-home [chose Hire] · r-intro [chose Earn] | 1 |

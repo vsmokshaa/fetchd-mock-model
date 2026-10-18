@@ -5,7 +5,7 @@
 const INVENTORY = {
  "welcome": {
   "section": "Onboarding and account",
-  "name": "Welcome (Hire someone / Earn with gigs)",
+  "name": "Welcome (Recruiter / Rookie)",
   "ref": "S1",
   "entries": "App launch",
   "exits": "login",

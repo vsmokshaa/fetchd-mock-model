@@ -2,44 +2,38 @@
    ONBOARDING — S1 Welcome, S2 Phone login, S3 OTP, S4 Basic profile
    ========================================================= */
 const COPY = {
-  en: { value: 'Get small jobs done. Or get paid to do them.', sub: 'Verified people near you, fixed prices, and your money held safely until the work is done.', hire: 'Hire someone', hireSub: 'Post a gig and get a verified Rookie', earn: 'Earn with gigs', earnSub: 'Pick gigs near you and get paid in days', cta: 'Continue with phone' },
-  ta: { value: 'சிறு வேலைகளை முடியுங்கள். அல்லது செய்து சம்பாதியுங்கள்.', sub: 'அருகிலுள்ள சரிபார்க்கப்பட்டவர்கள், நிலையான கட்டணம், வேலை முடியும் வரை பணம் பாதுகாப்பாக.', hire: 'ஆள் தேவை', hireSub: 'வேலையைப் பதிவிட்டு Rookie-ஐப் பெறுங்கள்', earn: 'வேலை செய்து சம்பாதிக்க', earnSub: 'அருகிலுள்ள வேலைகளைத் தேர்ந்தெடுங்கள்', cta: 'தொலைபேசி எண்ணுடன் தொடரவும்' }
+  en: { title: 'I am a', sub: 'Select one that applies to you', hire: 'Recruiter', hireHead: 'Got a task? Find your talent.', hireSub: 'Post gigs and find the right people for the job.', earn: 'Rookie', earnHead: 'Got skills? Make them pay.', earnSub: 'Pick gigs, show your skills, and earn money.', note: 'You can switch any time from Account.' },
+  ta: { title: 'நான் ஒரு', sub: 'உங்களுக்குப் பொருந்துவதைத் தேர்ந்தெடுக்கவும்', hire: 'Recruiter', hireHead: 'வேலை இருக்கா? திறமையானவரைக் கண்டுபிடியுங்கள்.', hireSub: 'வேலைகளைப் பதிவிட்டு சரியான ஆட்களைப் பெறுங்கள்.', earn: 'Rookie', earnHead: 'திறமை இருக்கா? அதைப் பணமாக்குங்கள்.', earnSub: 'வேலைகளைத் தேர்ந்தெடுத்து, திறமையைக் காட்டி, சம்பாதியுங்கள்.', note: 'Account-இல் எப்போது வேண்டுமானாலும் மாற்றலாம்.' }
 };
 screen('welcome', {
   title: 'Welcome', group: 'Onboarding', phase: 1, ref: 'S1',
   render() {
-    const c = COPY[STATE.lang]; const ch = STATE.user.chose;
-    const role = (id, ic, t, s) => `<button class="role" data-act="chooseRole" data-arg="${id}" aria-pressed="${ch === id}">
-      <span class="role-ic">${icon(ic)}</span><span class="col" style="flex:1;gap:2px;text-align:left"><b style="font-size:16px">${t}</b><span class="small body">${s}</span></span>
-      ${icon(ch === id ? 'radio_button_checked' : 'radio_button_unchecked', ch === id ? 'fill' : '', `color:${ch === id ? 'var(--accent-text)' : 'var(--muted)'}`)}</button>`;
+    const c = COPY[STATE.lang]; const ta = STATE.lang === 'ta' ? 'lang="ta"' : '';
+    const card = id => `<button class="who who-${id}" data-act="pickRole" data-arg="${id}">
+      <span class="who-label">${c[id]}</span>
+      <span class="who-head h-d" ${ta}>${c[id + 'Head']}</span>
+      <span class="who-sub" ${ta}>${c[id + 'Sub']}</span></button>`;
     return {
-      top: `<header class="top" style="justify-content:space-between">${logoMark(30)}<div class="seg" role="group" aria-label="Language" style="width:180px">
+      top: `<header class="top" style="justify-content:space-between">${logoMark(30)}<div class="seg seg-sm" role="group" aria-label="Language">
         <button aria-pressed="${STATE.lang === 'en'}" data-act="lang" data-arg="en">English</button><button aria-pressed="${STATE.lang === 'ta'}" data-act="lang" data-arg="ta" lang="ta">தமிழ்</button></div></header>`,
-      body: `<div class="hero-grid" aria-hidden="true">
-          <div class="hg" style="grid-row:span 2;background:var(--everyday)">${icon('local_car_wash', '', 'font-size:54px;color:var(--everyday-ink)')}</div>
-          <div class="hg" style="background:var(--ink);color:var(--accent);flex-direction:column;gap:2px"><b class="money" style="font-size:22px">₹549</b><span class="small" style="color:var(--on-dark-muted)">held until done</span></div>
-          <div class="hg" style="grid-row:span 2;background:var(--creative)">${icon('palette', '', 'font-size:54px;color:var(--creative-ink)')}</div>
-          <div class="hg" style="background:var(--trades)">${icon('electrical_services', '', 'font-size:40px;color:var(--trades-ink)')}</div>
-        </div>
-        <h2 class="h-d" style="font-size:30px;line-height:1.12;margin:18px 0 8px" ${STATE.lang === 'ta' ? 'lang="ta"' : ''}>${c.value}</h2>
-        <p class="body" style="margin:0 0 18px;font-size:16px;line-height:1.5" ${STATE.lang === 'ta' ? 'lang="ta"' : ''}>${c.sub}</p>
-        <div class="col" style="gap:10px">${role('hire', 'work', c.hire, c.hireSub)}${role('earn', 'payments', c.earn, c.earnSub)}</div>
-        <p class="small muted" style="margin:14px 0 0;text-align:center">You can switch between hiring and earning any time from Account.</p>`,
-      bar: `<button class="btn" data-go="login">${c.cta}</button>`
+      body: `<div class="who-page"><h2 class="h-d" style="font-size:32px;line-height:1.1;margin:8px 0 6px;text-align:center" ${ta}>${c.title}</h2>
+        <p class="body" style="margin:0 0 18px;font-size:15px;text-align:center" ${ta}>${c.sub}</p>
+        <div class="col who-col">${card('hire')}${card('earn')}</div>
+        <p class="small muted" style="margin:14px 0 0;text-align:center" ${ta}>${c.note}</p></div>`
     };
   },
   spec: {
     lead: 'First screen after install. One account, two modes, so the choice here only sets the starting mode.',
-    data: ['Value line and role copy: i18n strings (<code>t()</code> keys) in English; Tamil shown here as the requested second language', 'Role choice: <code>STATE.user.chose</code>, saved to the profile as the starting mode'],
-    behaviour: ['English / தமிழ் swaps the copy on this screen instantly', 'Hire someone / Earn with gigs selects a mode (radio behaviour)', 'Continue with phone opens Phone login'],
-    fixture: ['Hero tiles are illustration fixtures (no photos)', 'Tamil copy is a draft translation; only this screen is translated in the prototype'],
-    validation: ['A role is always selected (defaults to Hire someone), so Continue is never disabled'],
+    data: ['Title and role copy: i18n strings (<code>t()</code> keys) in English; Tamil shown here as the requested second language', 'Role choice: <code>STATE.user.chose</code>, saved to the profile as the starting mode'],
+    behaviour: ['English / தமிழ் swaps the copy on this screen instantly', 'Tapping the Recruiter card sets Partner mode and opens Phone login', 'Tapping the Rookie card sets Rookie mode and opens Phone login'],
+    fixture: ['Tamil copy is a draft translation; only this screen is translated in the prototype'],
+    validation: ['No validation: each card is a single tap that chooses a mode and continues'],
     edge: ['Returning users never see this screen again after login; logging out brings them back here', 'If the app opens from a gig link while signed out, this screen shows first and the link resumes after login']
   }
 });
 ACT.lang = l => { STATE.lang = l; render(false); };
-ACT.chooseRole = r => { STATE.user.chose = r; STATE.mode = r === 'earn' ? 'rookie' : 'partner'; render(false); };
-function logoMark(s = 32) { return `<svg width="${s}" height="${s}" viewBox="0 0 56 56" role="img" aria-label="Fetchd"><rect width="56" height="56" rx="16" fill="#1B2430"/><path d="M24 44V24a8 8 0 0 1 8-8h5" fill="none" stroke="#F7F5EF" stroke-width="6" stroke-linecap="round"/><path d="M17 29h15" stroke="#F7F5EF" stroke-width="6" stroke-linecap="round"/><circle cx="41" cy="41" r="5" fill="#F2994A"/></svg>`; }
+ACT.pickRole = r => { STATE.user.chose = r; STATE.mode = r === 'earn' ? 'rookie' : 'partner'; go('login'); };
+function logoMark(s = 32) { return `<svg width="${s}" height="${s}" viewBox="0 0 56 56" role="img" aria-label="Fetchd"><rect width="56" height="56" rx="16" fill="#123E3C"/><path d="M24 44V24a8 8 0 0 1 8-8h5" fill="none" stroke="#F1FAF8" stroke-width="6" stroke-linecap="round"/><path d="M17 29h15" stroke="#F1FAF8" stroke-width="6" stroke-linecap="round"/><circle cx="41" cy="41" r="5" fill="#D6FA72"/></svg>`; }
 
 /* S2 Phone login */
 const phoneOk = p => /^[6-9]\d{9}$/.test(p);

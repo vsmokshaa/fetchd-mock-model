@@ -51,7 +51,7 @@ sheetDef('sheet-promo', {
   render() {
     return {
       title: 'First gig, no booking fee',
-      body: `<div class="promo" style="width:100%;background:${DATA.promos[0].bg};color:#F7F5EF;cursor:default">${icon('verified_user', '', 'font-size:56px')}<span class="col" style="gap:4px"><b class="h-d" style="font-size:20px">Save ${rs(setting('bookingFee'))} on your first gig</b><span class="small" style="opacity:.85">Applied automatically at Review and pay.</span></span></div>
+      body: `<div class="promo" style="width:100%;background:${DATA.promos[0].bg};color:#F1FAF8;cursor:default">${icon('verified_user', '', 'font-size:56px')}<span class="col" style="gap:4px"><b class="h-d" style="font-size:20px">Save ${rs(setting('bookingFee'))} on your first gig</b><span class="small" style="opacity:.85">Applied automatically at Review and pay.</span></span></div>
         <ul class="ticks" style="margin-top:14px">${['Every Rookie is ID-verified; on-site Rookies are background-checked', 'You pay when you post. Fetchd holds the money until you give the completion code', 'No Rookie found? Full refund, booking fee included'].map(x => `<li>${icon('check_circle', 'fill', 'color:var(--success);font-size:20px')}${x}</li>`).join('')}</ul>
         <p class="small muted">Booking fee ${rs(setting('bookingFee'))} is a sample value; the real fee is still to be decided.</p>`,
       bar: `<button class="btn" data-act="promoGo">Find something to book</button>`
