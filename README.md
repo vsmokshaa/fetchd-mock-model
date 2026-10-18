@@ -18,6 +18,8 @@ You need Node 18 or newer (CI and Cloudflare use Node 22). There are no npm depe
 npm start
 ```
 
+On Windows you can also double-click `start-local.cmd`. If PowerShell says "running scripts is disabled", type `npm.cmd start` instead of `npm start`.
+
 This builds `dist/index.html` and serves it at <http://localhost:4173/#/welcome>. You can also open `dist/index.html` directly from disk after `npm run build`.
 
 | Command | What it does |
