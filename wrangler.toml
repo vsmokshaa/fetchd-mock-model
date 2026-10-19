@@ -1,9 +1,0 @@
-# Cloudflare PAGES project config (Git-connected Pages builds and `npx wrangler pages deploy dist`).
-# Build command in the Pages dashboard: npm run build   ·   Output: dist   ·   Node version: 22
-#
-# This is not a Worker. `npx wrangler deploy` (the Workers "Deploy command") fails with
-# "Missing entry-point" on purpose. Don't add [assets] or main here: that would publish the
-# site on *.workers.dev, outside the Cloudflare Access setup in docs/DEPLOYMENT.md.
-name = "fetchd-prototype"
-pages_build_output_dir = "dist"
-compatibility_date = "2026-10-01"

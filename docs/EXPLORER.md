@@ -14,7 +14,7 @@ The original is in `../artifacts/fetchd-prototype-export/`. The build of the unt
 | `src/85-handoff.js` | **New.** Backend needs per screen. Each item is either verified against the GigLoop docs (`doc('text', 'cite')`, shown with a **Docs** label and the citation) or a plain string that is still **Inferred**. |
 | `src/90-explorer.js`, `src/90-explorer.css` | **New.** The explorer layer, described below. |
 | `scripts/*.mjs` | **New.** A Node build that matches `build.py`, plus check, inventory generation and a local server. |
-| `public/_headers`, `public/robots.txt` | **New.** Security headers and no indexing for the hosted site. |
+| `public/_headers`, `public/robots.txt` | **New.** Security headers (sent by the local server) and no indexing. |
 
 No screen file (`10-` to `80-`) was edited.
 

@@ -1,5 +1,5 @@
 // Zero-dependency static server for local preview of dist/. Usage: node scripts/serve.mjs [port]
-// Sends the same security headers as the static host (public/_headers), so CSP problems show up locally.
+// Sends the security headers in public/_headers, so CSP problems show up.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

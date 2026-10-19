@@ -12,7 +12,7 @@ Every screen has its own link, such as `#/p-review` or `#/a-disputes`. Opening a
 
 ## Run it locally
 
-You need Node 18 or newer (CI and Cloudflare use Node 22). There are no npm dependencies.
+You need Node 18 or newer (CI uses Node 22). There are no npm dependencies.
 
 ```bash
 npm start
@@ -26,7 +26,7 @@ This builds `dist/index.html` and serves it at <http://localhost:4173/#/welcome>
 |---|---|
 | `npm run build` | Regenerates `src/84-inventory.js` from `docs/screen-inventory.md`, then builds `dist/` |
 | `npm run check` | Static checks: 72 screens, 72 specs and 34 sheets are present, inventory and backend map ids are valid, cited decision numbers exist, the build is reproducible and the page makes no network calls |
-| `npm run serve` | Serves `dist/` with the same security headers used in production |
+| `npm run serve` | Serves `dist/` with the security headers in `public/_headers` |
 
 ## Using it
 
@@ -74,11 +74,11 @@ src/                  the prototype source (single source of truth)
   build.py            the original Python build (same output as scripts/build.mjs)
 scripts/              build, check, gen-inventory, local server (Node, no dependencies)
 public/               files copied next to index.html: _headers (security), robots.txt
-docs/                 build notes, screen inventory, flows, explorer notes, deployment
+docs/                 build notes, screen inventory, flows, explorer notes
 .github/workflows/    CI: build and check on every push
 ```
 
-See [docs/EXPLORER.md](docs/EXPLORER.md) for how the explorer layer works and what changed from the original export. See [docs/SCREEN-FLOWS.md](docs/SCREEN-FLOWS.md) for the flows. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to publish the site for the team.
+See [docs/EXPLORER.md](docs/EXPLORER.md) for how the explorer layer works and what changed from the original export. See [docs/SCREEN-FLOWS.md](docs/SCREEN-FLOWS.md) for the flows.
 
 ## Working demo vs backend still to build
 
