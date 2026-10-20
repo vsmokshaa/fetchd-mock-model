@@ -1,12 +1,14 @@
 /* =========================================================
-   ONBOARDING — S1 Welcome, S2 Phone login, S3 OTP, S4 Basic profile
+   ONBOARDING — S1 I am a, S2 Phone login, S3 OTP, S3b interest questions, S4 Basic profile, S5 Recruiter verification
+   First-time order: I am a → phone → OTP → questions → profile → verification → Home. Returning users go from OTP to Home.
    ========================================================= */
 const COPY = {
   en: { title: 'I am a', sub: 'Select one that applies to you', hire: 'Recruiter', hireHead: 'Got a task? Find your talent.', hireSub: 'Post gigs and find the right people for the job.', earn: 'Rookie', earnHead: 'Got skills? Make them pay.', earnSub: 'Pick gigs, show your skills, and earn money.', note: 'You can switch any time from Account.' },
   ta: { title: 'நான் ஒரு', sub: 'உங்களுக்குப் பொருந்துவதைத் தேர்ந்தெடுக்கவும்', hire: 'Recruiter', hireHead: 'வேலை இருக்கா? திறமையானவரைக் கண்டுபிடியுங்கள்.', hireSub: 'வேலைகளைப் பதிவிட்டு சரியான ஆட்களைப் பெறுங்கள்.', earn: 'Rookie', earnHead: 'திறமை இருக்கா? அதைப் பணமாக்குங்கள்.', earnSub: 'வேலைகளைத் தேர்ந்தெடுத்து, திறமையைக் காட்டி, சம்பாதியுங்கள்.', note: 'Account-இல் எப்போது வேண்டுமானாலும் மாற்றலாம்.' }
 };
+/* S1 I am a: the first screen, so the questions and checks after OTP fit the role */
 screen('welcome', {
-  title: 'Welcome', group: 'Onboarding', phase: 1, ref: 'S1',
+  title: 'I am a', group: 'Onboarding', phase: 1, ref: 'S1',
   render() {
     const c = COPY[STATE.lang]; const ta = STATE.lang === 'ta' ? 'lang="ta"' : '';
     const card = id => `<button class="who who-${id}" data-act="pickRole" data-arg="${id}">
@@ -23,12 +25,12 @@ screen('welcome', {
     };
   },
   spec: {
-    lead: 'First screen after install. One account, two modes, so the choice here only sets the starting mode.',
+    lead: 'First screen after install. One account, two modes: the choice sets the starting mode and which interest questions and verification steps follow the OTP.',
     data: ['Title and role copy: i18n strings (<code>t()</code> keys) in English; Tamil shown here as the requested second language', 'Role choice: <code>STATE.user.chose</code>, saved to the profile as the starting mode'],
-    behaviour: ['English / தமிழ் swaps the copy on this screen instantly', 'Tapping the Recruiter card sets Partner mode and opens Phone login', 'Tapping the Rookie card sets Rookie mode and opens Phone login'],
+    behaviour: ['English / தமிழ் swaps the copy on this screen instantly', 'Tapping the Recruiter card sets Partner mode and opens Phone login; the Recruiter questions follow the OTP', 'Tapping the Rookie card sets Rookie mode and opens Phone login; the Rookie questions follow the OTP'],
     fixture: ['Tamil copy is a draft translation; only this screen is translated in the prototype'],
     validation: ['No validation: each card is a single tap that chooses a mode and continues'],
-    edge: ['Returning users never see this screen again after login; logging out brings them back here', 'If the app opens from a gig link while signed out, this screen shows first and the link resumes after login']
+    edge: ['Returning users pick a card, log in, and go from OTP straight to Home; logging out brings them back here', 'If the app opens from a gig link while signed out, this screen shows first and the link resumes after login']
   }
 });
 ACT.lang = l => { STATE.lang = l; render(false); };
@@ -48,7 +50,7 @@ screen('login', {
         <div class="field"><label for="ph">Mobile number</label>
           <div class="row" style="gap:8px"><span class="input" style="width:76px;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--sand)">+91</span>
           <input class="input" id="ph" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98400 12345" value="${esc(u.phone)}" data-model="user.phone" data-after="phoneClean" aria-invalid="${touched && !ok}" aria-describedby="ph-msg"></div>
-          <span id="ph-msg">${touched && !ok ? `<span class="err">${icon('error')}${u.phone.length < 10 ? `${10 - u.phone.length} more digits` : 'Indian mobile numbers start with 6, 7, 8 or 9'}</span>` : `<span class="hint">Try ${DATA.returningPhone.replace(/(\d{5})(\d{5})/, '$1 $2')} to log in as a returning Partner</span>`}</span></div>
+          <span id="ph-msg">${touched && !ok ? `<span class="err">${icon('error')}${u.phone.length < 10 ? `${10 - u.phone.length} more digits` : 'Indian mobile numbers start with 6, 7, 8 or 9'}</span>` : `<span class="hint">New here? Any number works. ${DATA.returningPhone.replace(/(\d{5})(\d{5})/, '$1 $2')} logs in to an existing account and skips setup.</span>`}</span></div>
         <label class="check"><input type="checkbox" id="consent" data-model="user.consent" ${u.consent ? 'checked' : ''}><span>I agree to the <a href="#/ref-decisions" class="link" style="min-height:0;padding:0">Terms of Service</a> and <a href="#/ref-decisions" class="link" style="min-height:0;padding:0">Privacy Policy</a>, and to receive OTP and gig updates by SMS.</span></label>`,
       bar: `<button class="btn" data-act="sendOtp" ${valid ? '' : 'aria-disabled="true"'} data-why="${!ok ? 'Enter a valid 10-digit mobile number' : 'Please accept the terms to continue'}">Send OTP</button>`
     };
@@ -97,7 +99,7 @@ screen('otp', {
   spec: {
     lead: 'A working OTP entry: six boxes backed by one numeric field so paste and SMS auto-fill work.',
     data: ['Phone from the previous screen (shared state)', 'Attempts left and resend time: session state'],
-    behaviour: ['Typing fills the boxes; the 6th digit verifies automatically', 'Correct code routes by guard: [first time] → Basic profile; [returning Partner] → Home; [returning, Rookie mode] → Find gigs', 'Change number goes back (pops the stack)', 'Resend is available after the 30 s countdown and resets attempts'],
+    behaviour: ['Typing fills the boxes; the 6th digit verifies automatically', 'Correct code routes by guard: [first time] → Interest questions → Basic profile → Verification; [returning Partner] → Home; [returning, Rookie mode] → Find gigs', 'Change number goes back (pops the stack)', 'Resend is available after the 30 s countdown and resets attempts'],
     fixture: ['Correct code is 123456', 'Countdown and attempt limit are real in the prototype'],
     validation: ['Digits only, exactly 6', `Wrong code: "${setting('otpAttempts') - 1} attempts left" counts down; at 0 the field locks for 15 minutes`],
     edge: ['Expired code (after 10 minutes): "This code expired, we sent a new one"', 'No network: Verify shows the offline banner and keeps the digits']
@@ -121,8 +123,77 @@ ACT.verifyOtp = () => {
     STATE.user.name = 'Priya Raman'; STATE.user.email = 'priya.r@gmail.com';
     go(STATE.mode === 'rookie' ? 'r-find' : 'p-home', { jump: true });
     toast('Welcome back, Priya', 'waving_hand');
-  } else go('profile', { jump: true });
+  } else { STATE.user.onboarded = false; STATE.ui.iq = 0; go('interests', { jump: true }); }
 };
+
+/* S3b Interest questions: 7 per role, one per page. Answers seed Rookie skills and work area, and order suggestions */
+const IQ_LANGS = [['ta', 'Tamil'], ['en', 'English'], ['hi', 'Hindi'], ['te', 'Telugu'], ['kn', 'Kannada'], ['ml', 'Malayalam'], ['other', 'Other']];
+const IQ = {
+  earn: [
+    { id: 'cats', q: 'What kind of work do you want to do?', sub: 'Pick all that fit. We\'ll show you these gigs first.', multi: true, cats: true },
+    { id: 'exp', q: 'How much experience do you have in this work?', opts: [['new', 'New to it'], ['lt1', 'Under 1 year'], ['1to3', '1 to 3 years'], ['3plus', '3+ years']] },
+    { id: 'where', q: 'Where do you want to work?', opts: [['onsite', 'On-site near me', 'Go to homes and shops nearby'], ['remote', 'Remote only', 'Work from home, for Partners anywhere in India'], ['both', 'Both', 'On-site gigs, plus remote ones']] },
+    { id: 'km', q: 'How far will you travel for a gig?', sub: () => `On-site gigs match within ${setting('maxRadiusKm')} km during the pilot.`, show: a => a.where !== 'remote',
+      opts: () => [...new Set([2, 3, setting('maxRadiusKm')])].filter(k => k <= setting('maxRadiusKm')).map(k => [String(k), `Up to ${k} km`]) },
+    { id: 'free', q: 'When are you usually free?', sub: 'Pick all that fit.', multi: true, opts: [['wkam', 'Weekday mornings'], ['wkpm', 'Weekday evenings'], ['wkend', 'Weekends'], ['any', 'Flexible, any time']] },
+    { id: 'time', q: 'How much time can you give?', opts: [['few', 'A few hours a week'], ['part', 'Part-time'], ['full', 'Full-time']] },
+    { id: 'lang', q: 'Which languages do you speak?', sub: 'Pick all that fit.', multi: true, opts: IQ_LANGS }
+  ],
+  hire: [
+    { id: 'cats', q: 'What do you usually need help with?', sub: 'Pick all that fit. We\'ll show these first on your home screen.', multi: true, cats: true },
+    { id: 'for', q: 'Who are you hiring for?', opts: [['home', 'My home'], ['shop', 'My business or shop'], ['office', 'An office or company'], ['events', 'Events']] },
+    { id: 'often', q: 'How often will you post gigs?', opts: [['once', 'Just once'], ['month', 'A few times a month'], ['week', 'Every week'], ['ongoing', 'Regularly, ongoing']] },
+    { id: 'urgency', q: 'When do you usually need help?', opts: [['now', 'Same day, urgent'], ['days', 'Within a few days'], ['plan', 'I plan ahead']] },
+    { id: 'budget', q: 'What\'s your usual budget per gig?', optional: true, opts: [['lt500', 'Under ₹500'], ['500', '₹500 to ₹2,000'], ['2000', '₹2,000 to ₹5,000'], ['5000', '₹5,000 or more']] },
+    { id: 'matters', q: 'What matters most to you?', sub: 'Pick up to 2.', multi: true, max: 2, opts: [['price', 'Lowest price'], ['rated', 'Top rated'], ['fast', 'Fastest arrival'], ['bg', 'Background-checked Rookies']] },
+    { id: 'lang', q: 'Which languages do you want to talk to Rookies in?', sub: 'Pick all that fit.', multi: true, opts: IQ_LANGS }
+  ]
+};
+const iqRole = () => STATE.user.chose === 'earn' ? 'earn' : 'hire';
+const iqAns = () => STATE.user.iq[iqRole()];
+const iqList = () => IQ[iqRole()].filter(q => !q.show || q.show(iqAns()));
+const iqVal = v => typeof v === 'function' ? v() : v;
+screen('interests', {
+  title: 'Your interests', group: 'Onboarding', phase: 1, ref: 'S3b',
+  enter() { STATE.ui.iq = Math.min(STATE.ui.iq || 0, iqList().length - 1); },
+  render() {
+    const L = iqList(); const i = STATE.ui.iq; const Q = L[i]; const A = iqAns(); const v = A[Q.id];
+    const has = Q.multi ? (v || []).length > 0 : v != null;
+    const on = k => Q.multi ? (v || []).includes(k) : v === k;
+    const opts = Q.cats
+      ? DATA.groups.map(g => `<div class="sec-h" style="margin-top:12px"><h2>${esc(g.name)}</h2></div><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${DATA.categories.filter(c => c.active !== false && c.group === g.id).map(c =>
+        `<button class="chip" aria-pressed="${on(c.id)}" data-act="iqPick" data-arg="${c.id}">${icon(on(c.id) ? 'check' : c.icon, '', 'font-size:18px')}${esc(c.name)}</button>`).join('')}</div>`).join('')
+      : `<div class="col" style="gap:8px">${iqVal(Q.opts).map(([k, l, d]) => `<button class="radio-card ${on(k) ? 'on' : ''}" aria-pressed="${on(k)}" data-act="iqPick" data-arg="${k}">
+          <span class="col" style="flex:1;gap:2px"><b>${esc(l)}</b>${d ? `<span class="small body">${esc(d)}</span>` : ''}</span>
+          ${Q.multi ? icon(on(k) ? 'check_box' : 'check_box_outline_blank', on(k) ? 'fill' : '', `color:${on(k) ? 'var(--accent-text)' : 'var(--muted)'}`) : '<span class="radio" aria-hidden="true"></span>'}</button>`).join('')}</div>`;
+    const last = i === L.length - 1;
+    return {
+      top: `<header class="top">${i > 0 ? `<button class="ib" data-act="iqBack" aria-label="Previous question">${icon('arrow_back')}</button>` : ''}<h1>${iqRole() === 'earn' ? 'Rookie' : 'Recruiter'} · ${i + 1} of ${L.length}</h1></header>`,
+      body: `<div class="meter" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${i}"><span style="width:${Math.round(i / L.length * 100)}%"></span></div>
+        <h2 class="h-d" style="font-size:24px;line-height:1.2;margin:16px 0 6px">${esc(Q.q)}</h2>
+        <p class="body" style="margin:0 0 14px;line-height:1.5">${esc(iqVal(Q.sub) || (Q.optional ? 'Optional. You can skip this one.' : 'Pick one.'))}</p>
+        ${opts}`,
+      bar: `<button class="btn" data-act="iqNext" ${has || Q.optional ? '' : 'aria-disabled="true"'} data-why="${Q.multi ? 'Pick at least one to continue' : 'Pick one to continue'}">${last ? 'Continue to your profile' : has || !Q.optional ? 'Next' : 'Skip'}</button>`
+    };
+  },
+  spec: {
+    lead: 'Shown right after the first successful OTP, before Basic profile. Seven quick tap-to-pick questions for the role chosen on Welcome, one per page.',
+    data: ['Answers: <code>STATE.user.iq.earn</code> or <code>STATE.user.iq.hire</code>, saved to a <code>profile_interests</code> row per user (proposed; not in the data model yet)', 'Category options: <code>categories</code> grouped like the home tiles', `Rookie questions: work types, experience, on-site or remote, travel distance (capped at the ${setting('maxRadiusKm')} km pilot radius, hidden for remote only), free times, hours, languages`, 'Recruiter questions: categories, hiring for, how often, urgency, budget (optional), what matters most (up to 2), languages'],
+    behaviour: ['Tap an option to pick it; multi-pick questions toggle', 'Next → the next question; Back arrow → the previous one with answers kept', 'Optional question with nothing picked: the button reads Skip', 'Last question → Basic profile', 'Rookie answers pre-fill Pick skills (first 6 work types), Work area (remote or on-site) and travel radius', 'Recruiter work types show as "Picked for you" on Partner Home; Rookie work types are shown first in Find gigs'],
+    fixture: ['Answers live in session state only'],
+    validation: ['Every question needs an answer except the Recruiter budget', 'What matters most: at most 2; a third tap explains the limit'],
+    edge: ['Returning users skip this screen', 'Answers can be changed later from Account (not built in the prototype)']
+  }
+});
+ACT.iqPick = k => {
+  const Q = iqList()[STATE.ui.iq]; const A = iqAns();
+  if (!Q.multi) A[Q.id] = A[Q.id] === k && Q.optional ? undefined : k;
+  else { const s = A[Q.id] || (A[Q.id] = []); const j = s.indexOf(k);
+    if (j >= 0) s.splice(j, 1); else if (Q.max && s.length >= Q.max) { toast(`Pick up to ${Q.max}. Remove one to add another.`, 'info'); return; } else s.push(k); }
+  render(false);
+};
+ACT.iqNext = () => { if (STATE.ui.iq >= iqList().length - 1) { go('profile'); return; } STATE.ui.iq++; NAV.dir = 'fwd'; render(true); };
+ACT.iqBack = () => { STATE.ui.iq = Math.max(0, STATE.ui.iq - 1); NAV.dir = 'back'; render(true); };
 
 /* S4 Basic profile */
 const nameOk = n => /^[A-Za-z஀-௿][A-Za-z஀-௿ .'-]{1,49}$/.test(n.trim());
@@ -142,13 +213,13 @@ screen('profile', {
           ${!eOk ? `<span class="err">${icon('error')}That email doesn't look right</span>` : ''}</div>
         <div class="field"><label for="cy">City</label><select class="input" id="cy" data-model="user.city">${['Chennai', 'Coimbatore', 'Bengaluru', 'Madurai', 'Other'].map(c => `<option ${c === u.city ? 'selected' : ''}>${c}</option>`).join('')}</select>
           ${otherCity ? `<div class="notice" style="background:var(--warning-soft);color:#854D0E;margin-top:6px">${icon('info')}<span>On-site gigs are only in ${DATA.city} during the pilot. Remote gigs (tech, design) work anywhere in India.</span></div>` : ''}</div>`,
-      bar: `<button class="btn" data-act="saveProfile" ${nOk && eOk ? '' : 'aria-disabled="true"'} data-why="Add your name to continue">${u.chose === 'earn' ? 'Continue to Rookie setup' : 'Start hiring'}</button>`
+      bar: `<button class="btn" data-act="saveProfile" ${nOk && eOk ? '' : 'aria-disabled="true"'} data-why="Add your name to continue">Continue to verification</button>`
     };
   },
   spec: {
-    lead: 'Shown once, right after the first successful OTP.',
+    lead: 'Shown once, after the interest questions that follow the first successful OTP.',
     data: ['Name, email, photo, city: written to <code>profiles</code>', 'Starting mode from the Welcome choice'],
-    behaviour: ['Photo control adds or removes a photo (camera or gallery in the app)', 'Continue routes by guard: [chose Hire] → Partner Home; [chose Earn] → Rookie intro (Rookie mode is locked until KYC)'],
+    behaviour: ['Photo control adds or removes a photo (camera or gallery in the app)', 'Continue routes by guard: [chose Hire] → Recruiter verification (Aadhaar KYC and selfie); [chose Earn] → Rookie verification checklist, with skills and work area pre-filled from the interest answers. Nobody reaches Home before verification'],
     fixture: ['Photo is simulated with an initials avatar'],
     validation: ['Name required: letters (English or Tamil), 2–50 characters', 'Email optional but must be valid if filled', 'Continue disabled until valid'],
     edge: ['City outside the pilot: warning, sign-up still allowed for remote gigs', 'Partner business name and GSTIN are added later in Account (Phase 2 for business accounts)']
@@ -157,6 +228,52 @@ screen('profile', {
 const initials = n => n.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 ACT.togglePhoto = () => { STATE.user.photo = !STATE.user.photo; render(false); };
 ACT.saveProfile = () => {
-  if (STATE.user.chose === 'earn') { STATE.mode = 'rookie'; go('r-intro', { jump: true }); }
-  else { STATE.mode = 'partner'; go('p-home', { jump: true }); toast(`Welcome to Fetchd, ${STATE.user.name.split(' ')[0]}`, 'waving_hand'); }
+  if (STATE.user.chose === 'earn') { iqSeedRookie(); STATE.mode = 'rookie'; go('r-status', { jump: true }); }
+  else { STATE.mode = 'partner'; go('p-verify', { jump: true }); }
+};
+/* Rookie answers pre-fill the skills and work area the verification checklist needs; both stay editable there */
+function iqSeedRookie() {
+  const A = STATE.user.iq.earn; const R = STATE.rookie;
+  if ((A.cats || []).length) R.skills = A.cats.slice(0, RV.maxSkills);
+  if (A.where) R.where = A.where === 'remote' ? 'remote' : 'onsite';
+  const f = rvForced(); if (f) R.where = f;
+  if (A.km) R.radius = Math.min(Number(A.km), setting('maxRadiusKm'));
+  if (!R.area) { const a = DATA.areas.find(x => x.name === STATE.location.area); if (a && !a.outside) R.area = a.name; }
+}
+
+/* S5 Recruiter verification: Aadhaar KYC and a selfie matched to the Aadhaar photo. Reuses the Rookie KYC and selfie screens */
+screen('p-verify', {
+  title: 'Verify your identity', group: 'Onboarding', phase: 1, ref: 'S5',
+  enter() { STATE.ui.kycFrom = 'p-verify'; STATE.mode = 'partner'; },
+  render() {
+    const need = ['kyc', 'selfie']; const done = need.filter(k => rvStep(k) === 'done').length;
+    const kycOk = rvStep('kyc') === 'done'; const selfieOk = ['done', 'review'].includes(rvStep('selfie'));
+    const row = k => { const s = RV_STEP[k]; const st = rvStep(k); return `<button class="list-btn rv-row ${st}" data-go="${s.go}" aria-label="${s.t}: ${RV_TAG[st][0]}. Open">
+      <span class="rv-row-ic">${icon(st === 'done' ? 'check' : s.ic)}</span><span class="col" style="flex:1;gap:3px;min-width:0"><b>${s.t}</b><span class="small body">${rvStepSub(k)}</span></span>${rvTag(st)}</button>`; };
+    return {
+      top: `<header class="top"><h1>Verify your identity</h1></header>`,
+      body: `<p class="body" style="margin:0 0 12px;line-height:1.5">Every Recruiter on Fetchd is identity-checked, so Rookies know who they're working for. It takes about 6 minutes and you need the mobile number linked to your Aadhaar.</p>
+        <div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:16px">${done} of ${need.length} steps done</b><span class="small muted">${kycOk && selfieOk ? 'Ready' : 'About 6 min'}</span></div>
+          <div class="meter" role="progressbar" aria-label="Verification progress" aria-valuemin="0" aria-valuemax="${need.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / need.length * 100)}%"></span></div></div>
+        <div class="sec-h"><h2>Steps</h2><span class="small muted">Tap a step to open it</span></div>
+        <div class="col" style="gap:8px">${need.map(row).join('')}</div>
+        ${rvStep('selfie') === 'review' ? rvNote('info', 'hourglass_top', 'Your selfie is with our team. You can start hiring now; we\'ll notify you when it\'s approved.', 'margin-top:12px') : ''}
+        ${rvNote('sand', 'lock', 'Fetchd keeps only the last 4 digits of your Aadhaar and the provider\'s reference. One Aadhaar can be linked to one account.', 'margin-top:12px')}
+        ${rvDemo('skip ahead', `<button class="btn sec sm" data-act="pvFill">${icon('fast_forward')}Mark both steps done</button>`)}`,
+      bar: `<button class="btn" data-act="pvDone" ${kycOk && selfieOk ? '' : 'aria-disabled="true"'} data-why="${!kycOk ? 'Finish Aadhaar KYC first' : 'Do the selfie check to continue'}">Start hiring</button>`
+    };
+  },
+  spec: {
+    lead: 'S5: Recruiters verify identity before reaching Home. Two steps only: Aadhaar KYC and a live selfie matched to the Aadhaar photo. No PAN or bank, since Recruiters pay and are never paid out.',
+    data: ['Same <code>kyc_records</code> as Rookies: one person, one KYC, so a Recruiter who later becomes a Rookie keeps these two steps', 'Status per step: Not started, In review, Done or Failed'],
+    behaviour: ['Each row → Aadhaar KYC or Selfie check; both come back here', 'Start hiring (KYC done, selfie done or in review) → Partner Home with an empty back stack', 'Prototype control: mark both steps done'],
+    fixture: ['KYC and selfie use the same test values as the Rookie flow (Aadhaar 4918 3726 5019, OTP 123456)'],
+    validation: ['Start hiring stays disabled until KYC is done and the selfie is done or in review; tapping it says what is left'],
+    edge: ['Selfie in review does not block: the Recruiter goes in and is notified when it is approved', 'Aadhaar already linked to another account → KYC fails, contact support; there is no way past this screen', 'No back or close button: the only way out is to finish or close the app']
+  }
+});
+ACT.pvFill = () => { const R = STATE.rookie; rvKycDone('5019'); R.steps.selfie = 'done'; R.selfieScore = 92; R.selfie.stage = 'pass'; render(false); toast('Both steps marked done', 'fast_forward'); };
+ACT.pvDone = () => {
+  STATE.user.onboarded = true; STATE.mode = 'partner'; go('p-home', { jump: true });
+  toast(`Welcome to Fetchd, ${(STATE.user.name || 'there').split(' ')[0]}`, 'waving_hand');
 };

@@ -2,7 +2,7 @@
   "name": "fetchd-prototype-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Fetchd high-fidelity interactive prototype and developer reference (72 screens, build specs, flows).",
+  "description": "Fetchd high-fidelity interactive prototype and developer reference (75 screens, build specs, flows).",
   "type": "module",
   "scripts": {
     "build": "node scripts/gen-inventory.mjs && node scripts/build.mjs",

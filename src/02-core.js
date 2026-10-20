@@ -4,7 +4,9 @@
 const STATE = {
   lang: 'en',
   mode: 'partner',                       // 'partner' | 'rookie'
-  user: { phone: '', name: '', email: '', city: 'Chennai', photo: false, consent: false, returning: false, signedIn: false, chose: 'hire', business: '', gstin: '' },
+  user: { phone: '', name: '', email: '', city: 'Chennai', photo: false, consent: false, returning: false, signedIn: false, chose: 'hire', business: '', gstin: '',
+    onboarded: true,                     // false from a first OTP until the verification gate is passed
+    iq: { earn: {}, hire: {} } },        // interest answers per role, used to suggest gigs and categories
   location: { area: 'Velachery', pin: '600042', addressId: 'ad-home', label: 'Home', line: 'Flat 3B, Lotus Apartments, 14 2nd Main Rd' },
   savedAddresses: DATA.addresses.map(a => ({ ...a })),
   draft: { items: [], cat: null, rookieFirst: null },   // the "cart": task lines {taskId, qty, addons:[ids]}

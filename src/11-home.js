@@ -28,9 +28,14 @@ screen('p-home', {
     const loading = isLoading('p-home');
     const promo = DATA.promos;
     const gigs = DATA.partnerGigs.filter(g => !['completed', 'cancelled', 'expired'].includes(g.status));
-    const popular = DATA.tasks.filter(t => t.popular);
+    const fav = (STATE.user.iq.hire.cats || []).map(cat).filter(c => c && c.active !== false);   // from the interest questions
+    const popular = DATA.tasks.filter(t => t.popular).sort((a, b) => fav.some(c => c.id === b.cat) - fav.some(c => c.id === a.cat));
+    const regular = STATE.user.returning || STATE.user.firstGigDone;   // new Partners get the banner, regulars the + button
     const body = loading ? `${skel([['100%', 52, 4], ['100%', 150, 16]])}<div class="row" style="gap:10px;margin-top:20px">${skel([['80px', 84, 0]]).repeat(4)}</div><div class="row" style="gap:10px;margin-top:20px">${skel([['168px', 200, 0]]).repeat(2)}</div>` : `
       <button class="searchbar" data-go="p-search">${icon('search')}<span>Try "deep clean", "fan", "logo"</span></button>
+      ${regular ? '<div style="height:12px"></div>' : `<button class="card row" data-go="p-post" style="width:100%;gap:12px;margin:12px 0 4px;background:var(--ink);color:#fff;border:0;text-align:left;cursor:pointer" aria-label="Post a gig">
+        <span class="role-ic" style="background:var(--accent);color:var(--ink);flex:none">${icon('add')}</span>
+        <span class="col" style="flex:1;gap:2px"><b class="h-d" style="font-size:18px">Post a gig</b><span class="small" style="color:var(--on-dark-muted)">${PRICE.draft().count ? `Continue your ${esc(PRICE.draft().cat.name)} draft or start a new one` : 'Pick what you need, set when and where, pay'}</span></span>${icon('chevron_right')}</button>`}
       <div class="carousel" id="promo" role="region" aria-roledescription="carousel" aria-label="Offers">
         ${promo.map((p, i) => `<button class="promo" style="background:${p.bg};color:${p.ink}" ${p.cat ? `data-go="p-category" data-catset="${p.cat}"` : 'data-sheet="sheet-promo"'} aria-label="${esc(p.title)}">
           <span class="col" style="gap:6px;flex:1;text-align:left"><span class="small" style="font-weight:800;opacity:.8;letter-spacing:.04em;text-transform:uppercase">${esc(p.kick)}</span><b class="h-d" style="font-size:22px;line-height:1.15">${esc(p.title)}</b><span class="small" style="opacity:.85">${esc(p.sub)}</span></span>
@@ -40,16 +45,19 @@ screen('p-home', {
       ${gigs.length ? `<div class="sec-h"><h2>Active gigs</h2><button class="link" data-tab="p-mygigs">See all</button></div>
         <div class="hscroll">${gigs.map(g => { const r = rookie(g.rookie); const st = STATUS_LABEL[g.status]; return `<button class="actcard" data-go="p-gig" data-gig="${g.id}">
           <span class="tag ${st[1] === 't-dark' ? 't-acc' : st[1]}">${st[0]}</span><b style="font-size:15px;text-align:left">${esc(g.title)}</b><span class="small" style="color:var(--on-dark-muted);text-align:left">${esc(r ? r.name : g.match === 'choose' ? 'Applications open' : 'Offered to Rookies')} · ${esc(g.when)}</span></button>`; }).join('')}</div>` : ''}
+      ${fav.length ? `<div class="sec-h"><h2>Picked for you</h2><span class="small muted">From your answers</span></div><div class="tiles">${fav.map(c => { const gr = grp(c.group);
+        return `<button class="tile" data-go="p-category" data-catset="${c.id}" style="background:${gr.color}">${icon(c.icon, '', `font-size:28px;color:${gr.ink}`)}<span>${esc(c.name)}</span></button>`; }).join('')}</div>` : ''}
       ${DATA.groups.map(gr => `<div class="sec-h"><h2>${esc(gr.name)}</h2></div><div class="tiles">${DATA.categories.filter(c => c.active !== false).filter(c => c.group === gr.id).map(c =>
         `<button class="tile" data-go="p-category" data-catset="${c.id}" style="background:${gr.color}">${icon(c.icon, '', `font-size:28px;color:${gr.ink}`)}<span>${esc(c.name)}</span></button>`).join('')}</div>`).join('')}
       <div class="sec-h"><h2>Popular near you</h2><span class="small muted">GST included</span></div>
       <div class="hscroll">${popular.map(t => taskCard(t)).join('')}</div>
       <div class="sec-h"><h2>Book again</h2></div>
       <div class="col" style="gap:8px">${DATA.pastRookies.map(id => { const r = rookie(id); return `<button class="list-btn" data-go="p-rookie" data-rk="${r.id}">${avatar(r)}<span class="col" style="flex:1;gap:2px"><b>${esc(r.name)}</b><span class="small body">${esc(cat(r.cats[0]).name)} · ★ ${r.rating} · ${r.gigs} gigs</span></span><span class="tag t-sand">Book again</span></button>`; }).join('')}</div>
-      <div style="height:${PRICE.draft().count ? 84 : 8}px"></div>`;
+      <div style="height:${(PRICE.draft().count ? 84 : 8) + (regular ? 68 : 0)}px"></div>`;
     return {
       top: `<header class="top">${locChip()}<span style="flex:1"></span><button class="ib" data-go="notifications" aria-label="Notifications, 2 unread">${icon('notifications')}<span class="badge"></span></button></header>`,
-      body: body + (PRICE.draft().count && !loading ? `<div class="floatbar">${draftBar()}</div>` : ''),
+      body: body + (PRICE.draft().count && !loading ? `<div class="floatbar">${draftBar()}</div>` : '')
+        + (regular && !loading ? `<button class="fab ${PRICE.draft().count ? 'up' : ''}" data-go="p-post" aria-label="Post a gig">${icon('add')}</button>` : ''),
       scrollStyle: ''
     };
   },
@@ -57,7 +65,7 @@ screen('p-home', {
   spec: {
     lead: 'The Partner\'s landing screen (P1). Everything here leads into building a gig draft, the prototype\'s "cart".',
     data: ['Location chip: selected address from shared state (<code>STATE.location</code>), saved addresses from <code>addresses</code>', 'Promo carousel: <code>DATA.promos</code> (marketing content table in the real app)', 'Active gigs: the Partner\'s gigs not in a terminal status, with design-guide status labels', 'Category tiles: <code>categories</code> grouped Everyday, Skilled trades, Tech, Creative', 'Popular near you: task templates flagged popular, with price, struck-through original and discount', 'Book again: Rookies from the Partner\'s completed gigs'],
-    behaviour: ['Location chip → Location selection (returns here with the new area)', 'Search bar → Search', 'Promo → its category, or the first-gig offer sheet', 'Tile → Category page', 'Task card image → task detail sheet; Add → adds to the draft and shows a toast; then a − n + stepper', 'Active gig → its gig detail', 'Book again → Rookie profile', 'Sticky draft bar (once something is added) → Gig draft', 'Bell → Notifications'],
+    behaviour: ['Location chip → Location selection (returns here with the new area)', 'Search bar → Search', 'Post a gig: [new Partner] → banner under search; [returning, or has posted a gig] → floating + button at the bottom right instead. Both open Post a gig step 1','Promo → its category, or the first-gig offer sheet', 'Tile → Category page', 'Task card image → task detail sheet; Add → adds to the draft and shows a toast; then a − n + stepper', 'Active gig → its gig detail', 'Book again → Rookie profile', 'Sticky draft bar (once something is added) → Gig draft', 'Bell → Notifications'],
     fixture: ['All tiles, tasks, prices, promos and Rookies are fixtures from <code>DATA</code>', 'Skeleton shows for 0.8 s on first visit to mimic loading'],
     validation: ['A draft holds one category. Adding a task from another category asks to start a new draft (sheet)'],
     edge: ['New Partner: Active gigs and Book again are hidden', 'Area with no Rookies for a category: tile still shows; the draft hits "cannot fulfil" on Continue', 'Offline: cached home shows with the offline banner (see States)']
@@ -163,7 +171,7 @@ screen('account', {
   spec: {
     lead: 'One Account screen for both modes (S12). The rows change with the mode.',
     data: ['Profile and both ratings (kept separately per mode)', 'Partner: addresses, optional business name + GSTIN for invoices', 'Rookie: verification, payout account, strikes, public profile', 'Emergency contact (used by SOS)'],
-    behaviour: ['Mode toggle → Partner Home; or by guard: [Rookie, not verified] → Rookie intro; [Rookie, verified] → Find gigs', 'Rows open their screens or sheets', 'Log out → Welcome with an empty stack', 'Delete account → confirmation sheet (DPDP: profile anonymised, money records kept)'],
+    behaviour: ['Mode toggle → Partner Home; or by guard: [Rookie, not verified] → Rookie intro; [Rookie, verified] → Find gigs', 'Rows open their screens or sheets', 'Log out → I am a, with an empty stack', 'Delete account → confirmation sheet (DPDP: profile anonymised, money records kept)'],
     fixture: ['Ratings, bank and strikes are fixtures'],
     validation: ['GSTIN: 15 characters in the GST format', 'Emergency contact: name and a valid Indian mobile'],
     edge: ['Suspended account: read-only, with an appeal link (States page)', 'Delete is blocked while a gig is active or money is held']
@@ -222,14 +230,16 @@ screen('r-find', {
   title: 'Find gigs', group: 'Rookie · Work', phase: 2, ref: 'R10', tabs: 'rookie',
   enter() { STATE.mode = 'rookie'; if (!STATE.rookie.verified) { STATE.rookie.verified = true; STATE.rookie.demo = true; } loadFor('r-find', 700); },
   render() {
-    const f = STATE.ui.feedCat || 'all'; const view = STATE.ui.feedView || 'list';
+    const f = STATE.ui.feedCat || 'all'; const view = STATE.ui.feedView || 'list'; const fav = STATE.user.iq.earn.cats || [];
     const F = STATE.ui.filters || {};
     const items = DATA.rookieFeed.filter(g => (f === 'all' || (f === 'remote' ? g.where === 'remote' : cat(g.cat).group === f))
       && (!F.where || F.where === 'any' || g.where === F.where) && (!F.mode || F.mode === 'any' || g.mode === F.mode) && (!F.pay || F.pay === 'any' || g.pay === F.pay)
       && (g.km == null || !F.km || g.km <= F.km) && (!F.when || F.when === 'any' || (F.when === 'today' ? g.dayIdx === 0 : g.dayIdx <= 6))
       && !(DATA.rookieGigs || []).some(x => x.feedId === g.id)
-      && !((STATE.rookie.onsitePaused || STATE.rookie.where === 'remote') && g.where !== 'remote'));   // guard: on-site paused until the background check clears
+      && !((STATE.rookie.onsitePaused || STATE.rookie.where === 'remote') && g.where !== 'remote'))   // guard: on-site paused until the background check clears
+      .sort((a, b) => fav.includes(b.cat) - fav.includes(a.cat));                                       // interest answers first; stable otherwise
     const loading = isLoading('r-find');
+    const R = STATE.rookie; const review = R.demo ? [] : ['selfie', 'bank'].filter(k => (R.steps || {})[k] === 'review').map(k => k === 'selfie' ? 'selfie check' : 'payout details');
     const cards = items.map(g => { const c = cat(g.cat); const t = tone(c.group); return `<button class="fcard" data-go="r-gig" data-feed="${g.id}" aria-label="${esc(g.title)}, ${rs(g.price)}, ${esc(g.when)}">
         <div style="position:relative">${art(g.cat, g.where === 'remote' ? 92 : 128)}<span class="tag ${g.mode === 'instant' ? 't-dark' : 't-info'}" style="position:absolute;top:8px;right:8px">${g.mode === 'instant' ? 'Instant' : 'Choose'}</span>${g.pay === 'cash' ? '<span class="tag t-acc" style="position:absolute;bottom:8px;right:8px">Cash</span>' : ''}</div>
         <span class="col" style="gap:3px;padding:10px 10px 12px;text-align:left"><b style="font-size:14px;line-height:1.25">${esc(g.title)}</b><b class="money" style="font-size:17px">${rs(g.price)}${g.inspect ? '<span class="small muted"> visit</span>' : ''}</b><span class="small muted">${g.km != null ? `${esc(g.area)} · ${g.km} km` : 'Remote'} · ${esc(g.when)}</span></span></button>`; });
@@ -239,6 +249,7 @@ screen('r-find', {
         <button class="ib" data-act="feedView" aria-label="${view === 'list' ? 'Map view' : 'List view'}">${icon(view === 'list' ? 'map' : 'view_agenda')}</button><button class="ib" data-sheet="sheet-filters" aria-label="Filters">${icon('tune')}</button></header>`,
       body: `<div class="chips" role="group" aria-label="Quick filters" style="margin-bottom:12px">${[['all', 'All'], ['everyday', 'Everyday'], ['trades', 'Trades'], ['tech', 'Tech'], ['creative', 'Creative'], ['remote', 'Remote']].map(([id, l]) => `<button class="chip" aria-pressed="${f === id}" data-act="feedCat" data-arg="${id}">${l}</button>`).join('')}</div>
         ${STATE.rookie.demo ? `<div class="notice" style="background:var(--success-soft);color:#23603D;margin-bottom:12px">${icon('verified', 'fill')}<span>Demo Rookie Arun: verified, electrician licence approved, background check clear.</span></div>` : ''}
+        ${review.length ? `<div class="notice" style="background:var(--warning-soft);color:#854D0E;margin-bottom:12px">${icon('hourglass_top')}<span>Your ${review.join(' and ')} ${review.length === 1 ? 'is' : 'are'} in review. You can browse and apply now; we'll notify you when ${review.length === 1 ? 'it\'s' : 'they\'re'} approved.</span></div>` : ''}
         ${STATE.rookie.onsitePaused ? `<div class="notice" style="background:var(--info-soft);color:var(--tech-ink);margin-bottom:12px">${icon('hourglass_top')}<span>On-site gigs unlock when your background check clears. Remote gigs are open now.</span><button class="btn sec sm" data-go="r-bgcheck" style="flex:none">Status</button></div>` : ''}
         ${loading ? `<div class="masonry"><div>${skel([['100%', 200, 0], ['100%', 160]])}</div><div>${skel([['100%', 150, 0], ['100%', 210]])}</div></div>`
           : view === 'map' ? feedMap(items) : items.length ? `<div class="masonry"><div>${colA}</div><div>${colB}</div></div>` : `<div class="empty">${icon('search_off', '', 'font-size:40px;color:var(--muted)')}<b>No gigs here right now</b><span class="small body">New gigs usually come in the morning. Turn on alerts or widen your filters.</span><button class="btn sec sm" data-act="feedCat" data-arg="all">Show all gigs</button></div>`}`

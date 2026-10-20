@@ -6,7 +6,7 @@
    All screens (index) and Build and handoff.
    ========================================================= */
 const XP = { q: '', built: new Date().toISOString().slice(0, 10) };
-const ORIGINAL_SCREENS = ORDER.length;          // 72: everything defined before this file
+const ORIGINAL_SCREENS = ORDER.length;          // 75: everything defined before this file
 const SRC = {
   code: ['Code', 'From the screen\'s build spec in the source'],
   flow: ['Flow map', 'From the authored Screen flow page (FLOW in 80-ref.js); [guards] are the conditions'],
@@ -238,7 +238,7 @@ screen('ref-screens', {
     };
   },
   spec: {
-    lead: 'Explorer page: an index of all 72 prototype screens for developers. Not part of the Fetchd app.',
+    lead: 'Explorer page: an index of all 75 prototype screens for developers. Not part of the Fetchd app.',
     behaviour: ['Filter narrows the table as you type', 'Each name opens that screen with an empty back stack, the same as a shared link'],
     fixture: ['Counts are computed live from the source each time the page opens']
   }

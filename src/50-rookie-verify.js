@@ -11,6 +11,8 @@ Object.assign(STATE.rookie, {
   area: null, radius: setting('maxRadiusKm'),
   aadhaarLast4: '', kycName: '', kycDob: '', kycRef: '', kycMethod: 'digilocker',
   selfieScore: null,
+  payMethod: null,             // 'bank' | 'upi': not everyone has PAN and bank details handy
+  upiId: '', upiName: '', upi: { stage: 'edit', draft: '', demo: 'match', score: null },
   panLast4: '', panName: '', panNameMatch: null, accountLast4: '', ifsc: '', bankName: '', bankBranch: '', holderName: '',
   bgResult: null, bgDone: '', bgForm: { father: '', address: '', years: '3+', consent: false },
   licences: {},                // { [categoryId]: { type, number, expiry, noExpiry, file, status, note } }
@@ -72,7 +74,7 @@ const RV = {
 const RV_STEP = {
   kyc: { t: 'Aadhaar KYC', ic: 'badge', go: 'r-kyc', min: 5, why: 'Confirms who you are. Needed for every gig.' },
   selfie: { t: 'Selfie check', ic: 'face', go: 'r-selfie', min: 1, why: 'A live selfie matched to your Aadhaar photo.' },
-  bank: { t: 'PAN and bank account', ic: 'account_balance', go: 'r-bank', min: 4, why: 'Where your earnings are paid. Checked with a ₹1 deposit.' },
+  bank: { t: 'Payout details', ic: 'account_balance', go: 'r-bank', min: 3, why: 'Where your earnings are paid: a bank account, or a UPI ID like GPay.' },
   bg: { t: 'Background check', ic: 'policy', go: 'r-bgcheck', min: 2, why: 'Court-records check, for gigs at Partners\' homes.' },
   licence: { t: 'Trade licence', ic: 'workspace_premium', go: 'r-licence', min: 3, why: 'For electrician, plumber and AC skills.' }
 };
@@ -106,8 +108,11 @@ function rvStep(k) {
 }
 const rvTag = s => { const t = RV_TAG[s] || RV_TAG.none; return `<span class="tag ${t[1]}">${icon(t[2], s === 'done' ? 'fill' : '', 'font-size:15px')}${t[0]}</span>`; };
 const rvMask4 = l4 => `XXXX XXXX ${esc(l4)}`;
+/* the checklist the KYC and selfie screens return to: the Recruiter's or the Rookie's */
+const rvHome = () => STATE.ui.kycFrom === 'p-verify' ? 'p-verify' : 'r-status';
 function rvTop(title) {
   if (NAV.trail.length) return topBar(title);
+  if (!STATE.user.onboarded) return `<header class="top"><h1>${esc(title)}</h1></header>`;   // first-time setup: no way out to Home
   return `<header class="top"><button class="ib" data-act="rvLeave" aria-label="Close Rookie setup">${icon('close')}</button><h1>${esc(title)}</h1></header>`;
 }
 function rvDemo(title, inner) { return `<div class="rv-demo" role="group" aria-label="Prototype control: ${esc(title)}"><span class="rv-demo-k">${icon('science', '', 'font-size:16px')}Prototype control · ${esc(title)}</span>${inner}</div>`; }
@@ -160,7 +165,7 @@ screen('r-intro', {
     const item = (k, cond) => { const s = RV_STEP[k]; const on = need.includes(k);
       return `<li class="rv-need ${!on && known ? 'off' : ''}"><span class="rv-need-ic">${icon(s.ic)}</span><span class="col" style="flex:1;gap:2px"><b>${s.t}</b><span class="small body">${s.why}</span>
         ${cond && !known ? `<span class="small" style="color:var(--accent-text);font-weight:800">${cond}</span>` : ''}${cond && known && !on ? '<span class="small muted" style="font-weight:800">Not needed for your skills</span>' : ''}</span><span class="small muted rv-min">${s.min} min</span></li>`; };
-    const docs = ['Aadhaar card, or the mobile number linked to it', 'PAN card', 'Bank passbook or a cheque leaf (for the IFSC)'];
+    const docs = ['Aadhaar card, or the mobile number linked to it', 'PAN card and bank passbook, or just your UPI ID (GPay, PhonePe, Paytm)'];
     if (known && rvWhere() === 'onsite') docs.push('Your current address');
     if (rvLicCats().length) docs.push(`Licence or certificate for ${rvLicCats().map(c => c.name).join(', ')}`);
     return {
@@ -307,7 +312,7 @@ function rvStepSub(k) {
   const R = STATE.rookie; const s = rvStep(k);
   if (k === 'kyc') return s === 'done' ? `Aadhaar ${rvMask4(R.aadhaarLast4)} · ${esc(R.kycName)}` : s === 'failed' ? 'This Aadhaar is linked to another account' : 'DigiLocker or Aadhaar Offline e-KYC';
   if (k === 'selfie') return s === 'done' ? `Matched ${R.selfieScore}% with your Aadhaar photo` : s === 'review' ? 'Our team is comparing your photos' : rvStep('kyc') !== 'done' ? 'After Aadhaar KYC' : 'Takes about a minute';
-  if (k === 'bank') return s === 'done' ? `${esc(R.bankName)} ···· ${esc(R.accountLast4)} · name matched` : s === 'review' ? 'Name check sent to our team' : 'PAN, account number and IFSC';
+  if (k === 'bank') return s === 'done' ? (R.payMethod === 'upi' ? `UPI ${esc(R.upiId)} · name matched` : `${esc(R.bankName)} ···· ${esc(R.accountLast4)} · name matched`) : s === 'review' ? 'Name check sent to our team' : 'Bank account, or a UPI ID like GPay';
   if (k === 'bg') return s === 'done' ? `Clear · valid until ${esc(R.bgDone)}` : s === 'review' ? (R.bgResult === 'match' ? 'A record needs an Admin review' : 'Results usually in 1–3 working days') : s === 'failed' ? 'Couldn\'t be completed. Check your details' : 'Court records, needed for on-site gigs';
   if (k === 'licence') { const L = rvLicCats(); const sub = L.filter(c => ['review', 'done'].includes(rvLic(c.id).status)).length;
     return s === 'done' ? `Approved for ${L.map(c => c.name).join(', ')}` : s === 'failed' ? 'An Admin asked for a clearer photo' : s === 'review' ? 'An Admin checks it within 1 working day' : `${sub} of ${L.length} submitted · ${L.map(c => c.name).join(', ')}`; }
@@ -315,17 +320,19 @@ function rvStepSub(k) {
 }
 screen('r-status', {
   title: 'Verification', group: 'Rookie · Get verified', phase: 2, ref: 'R9',
-  enter() { if (!this.seen) { this.seen = true; loadFor('r-status', 600); } },
+  enter() { STATE.ui.kycFrom = 'r-status'; if (!this.seen) { this.seen = true; loadFor('r-status', 600); } },
   render() {
     const R = STATE.rookie; const need = rvNeeds(); const sk = rvSkills();
     const done = need.filter(k => rvStep(k) === 'done').length;
     const left = need.filter(k => rvStep(k) !== 'done'); const todo = left.filter(k => rvStep(k) !== 'review');
     const areaOk = rvWhere() === 'remote' || (rvWhere() === 'onsite' && R.area && !(DATA.areas.find(a => a.name === R.area) || {}).outside);
-    const ready = sk.length && areaOk && !left.length;
-    const idDone = ['kyc', 'selfie', 'bank'].every(k => rvStep(k) === 'done');
+    // entry gate: identity, selfie and payout submitted (done, or in review). Background check and licence never block
+    const core = ['kyc', 'selfie', 'bank']; const coreLeft = core.filter(k => !['done', 'review'].includes(rvStep(k)));
+    const ready = sk.length && areaOk && !coreLeft.length; const allDone = ready && !left.length;
+    const inReview = core.filter(k => rvStep(k) === 'review');
+    const later = need.filter(k => (k === 'bg' || k === 'licence') && rvStep(k) !== 'done');
     const remoteSkills = sk.filter(c => c.where.includes('remote'));
-    const canRemote = sk.length && areaOk && idDone && left.length && left.every(k => k === 'bg' || k === 'licence') && remoteSkills.length;
-    const why = !sk.length ? 'Pick your skills first' : !areaOk ? 'Set your work area first' : `Still to do: ${left.map(k => RV_STEP[k].t).join(', ')}`;
+    const why = !sk.length ? 'Pick your skills first' : !areaOk ? 'Set your work area first' : `Still to do: ${coreLeft.map(k => RV_STEP[k].t).join(', ')}`;
     const loading = isLoading('r-status');
     const row = k => { const s = RV_STEP[k]; const st = rvStep(k); return `<button class="list-btn rv-row ${st}" data-go="${s.go}" aria-label="${s.t}: ${RV_TAG[st][0]}. Open">
       <span class="rv-row-ic">${icon(st === 'done' ? 'check' : s.ic)}</span><span class="col" style="flex:1;gap:3px;min-width:0"><b>${s.t}</b><span class="small body">${rvStepSub(k)}</span></span>${rvTag(st)}</button>`; };
@@ -333,7 +340,7 @@ screen('r-status', {
       top: rvTop('Verification'),
       body: loading ? skel([['100%', 70, 4], ['100%', 62, 16], ['100%', 62], ['100%', 62], ['100%', 62]]) : `
         <div class="card">
-          <div class="row" style="justify-content:space-between"><b style="font-size:16px">${ready ? 'All steps done' : `${done} of ${need.length} steps done`}</b><span class="small muted">${ready ? 'Ready to earn' : todo.length ? `About ${todo.reduce((a, k) => a + RV_STEP[k].min, 0)} min left` : 'Waiting on review'}</span></div>
+          <div class="row" style="justify-content:space-between"><b style="font-size:16px">${allDone ? 'All steps done' : `${done} of ${need.length} steps done`}</b><span class="small muted">${allDone ? 'Ready to earn' : ready ? 'Ready to go in' : todo.length ? `About ${todo.reduce((a, k) => a + RV_STEP[k].min, 0)} min left` : 'Waiting on review'}</span></div>
           <div class="meter" role="progressbar" aria-label="Verification progress" aria-valuemin="0" aria-valuemax="${need.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / need.length * 100)}%"></span></div>
           <div class="row rv-setup" style="margin-top:8px;align-items:flex-start">
             <span class="col" style="flex:1;gap:2px;min-width:0"><span class="small muted" style="font-weight:800">Skills</span><span class="small" style="font-weight:700">${sk.length ? esc(sk.map(c => c.name).join(', ')) : 'None picked yet'}</span></span>
@@ -344,30 +351,27 @@ screen('r-status', {
         ${!sk.length ? rvNote('warn', 'info', 'Pick your skills so we know which checks you need.', 'margin-top:12px') : ''}
         <div class="sec-h"><h2>Steps</h2><span class="small muted">Tap a step to open it</span></div>
         <div class="col" style="gap:8px">${need.map(row).join('')}</div>
-        ${need.includes('bg') && rvStep('bg') === 'review' && idDone && remoteSkills.length ? rvNote('info', 'laptop_mac', `While the background check runs you can already take <b>remote</b> gigs for ${esc(remoteSkills.map(c => c.name).join(', '))}. On-site gigs unlock when it's clear.`, 'margin-top:12px') : ''}
+        ${ready && !allDone ? rvNote('info', 'login', `<b>You can go in now.</b> ${inReview.length ? `${esc(inReview.map(k => RV_STEP[k].t).join(' and '))} ${inReview.length === 1 ? 'is' : 'are'} with our team; we'll notify you when approved. ` : ''}${later.includes('bg') ? `On-site gigs unlock when your background check clears${remoteSkills.length ? `; remote gigs for ${esc(remoteSkills.map(c => c.name).join(', '))} are open now` : ''}. ` : ''}${later.includes('licence') ? 'Licensed trade gigs open once your licence is approved.' : ''}`, 'margin-top:12px') : ''}
         ${rvNote('sand', 'lock', 'Fetchd keeps only the last 4 digits of your Aadhaar, PAN and account number, plus the provider\'s reference.', 'margin-top:12px')}
         ${rvDemo('provider results', `<p class="small body" style="margin:0">Background checks finish by themselves about 6 seconds after you submit, and licences after about 8 seconds.</p>
           <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sec sm" data-act="rvResolveAll">${icon('task_alt')}Approve everything in review</button><button class="btn sec sm" data-act="rvFillAll">${icon('fast_forward')}Mark all steps done</button></div>`)}`,
-      bar: `<button class="btn" data-act="rvStart" ${ready ? '' : 'aria-disabled="true"'} data-why="${esc(why)}">${icon('rocket_launch')}Start earning</button>
-        ${canRemote ? `<button class="btn sec" data-act="rvStartRemote">Start with remote gigs now</button>` : ''}`
+      bar: `<button class="btn" data-act="rvStart" ${ready ? '' : 'aria-disabled="true"'} data-why="${esc(why)}">${icon('rocket_launch')}${allDone ? 'Start earning' : 'Continue to Fetchd'}</button>`
     };
   },
   spec: {
     lead: 'R9: one checklist for every required step, computed from the skills and work mode. "Start earning" unlocks Rookie mode.',
     data: ['Required steps: always Aadhaar KYC, selfie, PAN and bank; background check when the Rookie works on-site; licence when any skill <code>requires_licence</code>', 'Status per step from <code>kyc_records.status</code>, <code>payout_accounts.penny_drop_status</code>, <code>background_checks.status</code>, <code>rookie_skills.status</code>; shown as Not started, In review, Done or Failed (always with words)', 'Skills and work area summary from <code>STATE.rookie</code>', 'Progress meter and minutes left'],
-    behaviour: ['Each row → its step screen; step screens come back here', 'Edit → Pick skills or Work area', 'Start earning (all done) → sets <code>verified</code> and Rookie mode, opens Find gigs with an empty back stack', 'Start with remote gigs now (identity, selfie and bank done; only background check or licence pending; at least one remote skill) → Rookie mode with on-site gigs paused', 'Prototype control: approve everything in review, or mark all steps done'],
+    behaviour: ['Each row → its step screen; step screens come back here', 'Edit → Pick skills or Work area', 'Start earning (all done) or Continue to Fetchd (identity, selfie and payout done or in review) → sets <code>verified</code> and Rookie mode, opens Find gigs with an empty back stack', 'Background check still pending → on-site gigs stay paused, remote gigs are open', 'Prototype control: approve everything in review, or mark all steps done'],
     fixture: ['Background check auto-clears about 6 s after submitting; licences auto-approve after about 8 s', 'Skeleton shows for 0.6 s on first visit'],
-    validation: ['Start earning disabled until every required step is Done, skills are picked and the work area is valid; tapping it lists what is left'],
-    edge: ['A step in review blocks Start earning; the remote-only start is offered when only background check or licence is pending', 'Adding a trade skill later adds a licence row; on-site gigs for that skill stay hidden until approved', 'Failed KYC (Aadhaar already linked) → contact support; the other steps can still be filled', 'Background check older than 12 months → re-check requested; on-site gigs pause if it fails']
+    validation: ['The button stays disabled until skills are picked, the work area is valid and Aadhaar KYC, selfie and payout details are each Done or In review; tapping it lists what is left'],
+    edge: ['First-time setup: no close button, so Home is only reachable through this gate', 'Steps in review never block entry; the Rookie is notified when approved', 'Background check and licence never block entry: on-site and licensed gigs stay hidden until they clear', 'Adding a trade skill later adds a licence row; on-site gigs for that skill stay hidden until approved', 'Failed KYC (Aadhaar already linked) → contact support; the other steps can still be filled', 'Background check older than 12 months → re-check requested; on-site gigs pause if it fails']
   }
 });
 ACT.rvStart = () => {
-  const R = STATE.rookie; R.verified = true; R.onsitePaused = false; STATE.mode = 'rookie';
-  go('r-find', { jump: true }); toast(`You're verified. Welcome aboard, ${rvName().split(' ')[0]}!`, 'verified');
-};
-ACT.rvStartRemote = () => {
-  const R = STATE.rookie; R.verified = true; R.onsitePaused = true; STATE.mode = 'rookie';
-  go('r-find', { jump: true }); toast('Remote gigs unlocked. On-site gigs open when your checks clear', 'laptop_mac');
+  const R = STATE.rookie; const all = rvNeeds().every(k => rvStep(k) === 'done');
+  R.verified = true; R.onsitePaused = rvNeeds().includes('bg') && rvStep('bg') !== 'done';
+  STATE.user.onboarded = true; STATE.mode = 'rookie'; go('r-find', { jump: true });
+  toast(all ? `You're verified. Welcome aboard, ${rvName().split(' ')[0]}!` : 'You\'re in. We\'ll notify you as your checks are approved', all ? 'verified' : 'login');
 };
 function rvBgClear() { const R = STATE.rookie; R.steps.bg = 'done'; R.bgResult = 'clear'; if (R.verified) R.onsitePaused = false; const d = new Date(); d.setFullYear(d.getFullYear() + 1); R.bgDone = d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }); }
 ACT.rvResolveAll = () => {
@@ -375,7 +379,8 @@ ACT.rvResolveAll = () => {
   if (R.steps.bg === 'review') { rvBgClear(); n++; }
   rvLicCats().forEach(c => { const L = rvLic(c.id); if (L.status === 'review') { L.status = 'done'; n++; } });
   if (R.steps.selfie === 'review') { R.steps.selfie = 'done'; R.selfieScore = R.selfieScore || 74; n++; }
-  if (R.steps.bank === 'review') {        // manual name check approved: PAN is accepted; the account too if the ₹1 already landed
+  if (R.steps.bank === 'review' && R.payMethod === 'upi') { R.steps.bank = 'done'; R.upi.stage = 'ok'; n++; }
+  else if (R.steps.bank === 'review') {        // manual name check approved: PAN is accepted; the account too if the ₹1 already landed
     R.panNameMatch = true; R.bank.panStage = 'ok'; n++;
     if (R.accountLast4) { R.bank.pennyStage = 'ok'; R.steps.bank = 'done'; RVF.acct = RVF.acct2 = RVF.ifsc = ''; } else R.steps.bank = 'none';
   }
@@ -386,7 +391,7 @@ ACT.rvFillAll = () => {
   if (!rvWhere()) R.where = 'onsite'; if (rvWhere() === 'onsite' && !R.area) R.area = 'Velachery';
   rvKycDone('5019'); R.steps.selfie = 'done'; R.selfieScore = 92;
   Object.assign(R, { panLast4: '234F', panName: rvName().toUpperCase(), panNameMatch: true, accountLast4: '4821', ifsc: 'HDFC0001862', bankName: 'HDFC Bank', bankBranch: 'Adyar, Chennai', holderName: rvName().toUpperCase() });
-  R.bank.panStage = 'ok'; R.bank.pennyStage = 'ok'; R.steps.bank = 'done';
+  R.payMethod = 'bank'; R.bank.panStage = 'ok'; R.bank.pennyStage = 'ok'; R.steps.bank = 'done';
   if (rvNeeds().includes('bg')) rvBgClear();
   rvLicCats().forEach(c => Object.assign(rvLic(c.id), { type: RV.licTypes[c.id] ? RV.licTypes[c.id][0][0] : 'Trade certificate', number: 'TN/EL/2023/04512', expiry: '2029-03-31', file: { kind: 'camera', name: 'LICENCE_FRONT.jpg' }, status: 'done' }));
   toast('All steps marked done', 'fast_forward');
@@ -416,7 +421,7 @@ screen('r-kyc', {
           <p class="body" style="margin:0 0 12px;line-height:1.5">A licensed KYC provider fetches your details from UIDAI. It takes about 5 minutes and you need the mobile number linked to your Aadhaar.</p>
           <div class="card"><b style="font-size:14px">What we keep</b><ul class="ticks" style="margin:8px 0 12px">${['Name, date of birth and gender', 'Your Aadhaar photo, only to match your selfie', 'The last 4 digits of your Aadhaar and the provider\'s reference'].map(x => `<li>${icon('check', '', 'font-size:18px;color:var(--success)')}${x}</li>`).join('')}</ul>
             <b style="font-size:14px">What we never keep</b><ul class="ticks" style="margin-top:8px">${['Your full Aadhaar number', 'Aadhaar card images or the XML file'].map(x => `<li>${icon('block', '', 'font-size:18px;color:var(--danger)')}${x}</li>`).join('')}</ul></div>
-          <p class="small body" style="margin:10px 0 12px;line-height:1.5"><b>Why:</b> every Rookie is identity-checked before taking a gig, and one Aadhaar can be linked to only one Rookie account. <b>How long:</b> while your account is open, then as Indian law requires.</p>
+          <p class="small body" style="margin:10px 0 12px;line-height:1.5"><b>Why:</b> every Rookie and Recruiter is identity-checked, and one Aadhaar can be linked to only one Fetchd account. <b>How long:</b> while your account is open, then as Indian law requires.</p>
           <div class="field"><span class="lbl">How do you want to verify?</span><div class="col" style="gap:8px">${m('digilocker', 'DigiLocker', 'Aadhaar number and an OTP. Quickest.', 'Recommended')}${m('offline_xml', 'Aadhaar Offline e-KYC', 'Use if DigiLocker is down. Same number and OTP from UIDAI, then a share code.')}</div></div>
           <label class="check card" style="align-items:flex-start"><input type="checkbox" id="rv-kyc-consent" data-model="rookie.kyc.consent" ${K.consent ? 'checked' : ''}><span>I agree that Fetchd and its KYC provider may fetch my Aadhaar details for identity verification, as described above. I can withdraw consent by deleting my account.</span></label>`,
         bar: `<button class="btn" data-act="rvKycStart" ${K.consent ? '' : 'aria-disabled="true"'} data-why="Tick the consent box to continue">Continue to ${R.kycMethod === 'digilocker' ? 'DigiLocker' : 'Offline e-KYC'}</button>`
@@ -456,7 +461,7 @@ screen('r-kyc', {
       return {
         top: rvTop('Aadhaar KYC'),
         body: `<div class="empty" style="padding-top:20px">${icon('person_alert', '', 'font-size:48px;color:var(--danger)')}<b style="font-size:18px">This Aadhaar is already linked</b>
-            <span class="small body" style="line-height:1.5">Aadhaar <b class="rv-mask">${rvMask4(K.last4p)}</b> is verified on another Rookie account. Each person can have one Rookie account.</span></div>
+            <span class="small body" style="line-height:1.5">Aadhaar <b class="rv-mask">${rvMask4(K.last4p)}</b> is verified on another Fetchd account. Each person can have one account.</span></div>
           ${rvNote('sand', 'support_agent', 'If that account is yours, log in with its phone number. If you never made it, contact support and we\'ll look into it within 2 working days.')}`,
         bar: `<button class="btn" data-go="help">${icon('support_agent')}Contact support</button><button class="btn sec" data-act="rvKycStage" data-arg="number">Enter a different Aadhaar</button>`
       };
@@ -471,7 +476,7 @@ screen('r-kyc', {
           <div class="kv"><span class="body">Provider reference</span><b class="small">${esc(R.kycRef)}</b></div></div>
         ${rvNote('ok', 'lock', 'Only the last 4 digits are saved. Your full number was never sent to Fetchd.', 'margin-top:12px')}
         ${R.kycName !== rvName() ? rvNote('warn', 'info', 'The name on your Aadhaar is different from your profile name. Partners will see the Aadhaar name.', 'margin-top:8px') : ''}`,
-      bar: `<button class="btn" data-go="${rvStep('selfie') === 'done' ? 'r-status' : 'r-selfie'}">${rvStep('selfie') === 'done' ? 'Back to checklist' : 'Next: selfie check'}</button>${rvStep('selfie') === 'done' ? '' : '<button class="btn sec" data-go="r-status">Back to checklist</button>'}`
+      bar: `<button class="btn" data-go="${rvStep('selfie') === 'done' ? rvHome() : 'r-selfie'}">${rvStep('selfie') === 'done' ? 'Back to checklist' : 'Next: selfie check'}</button>${rvStep('selfie') === 'done' ? '' : `<button class="btn sec" data-go="${rvHome()}">Back to checklist</button>`}`
     };
   },
   spec: {
@@ -532,10 +537,11 @@ screen('r-selfie', {
       body = `<div class="col" style="align-items:center;text-align:center;gap:6px;padding:12px 0 14px">${icon('verified', 'fill', 'font-size:54px;color:var(--success)')}<h2 class="h-d" style="font-size:22px;margin:4px 0 0">Selfie matched</h2><span class="small body">Liveness passed</span></div>
         <div class="card"><div class="kv"><span class="body">Match with Aadhaar photo</span><b>${R.selfieScore}%</b></div><div class="meter"><span style="width:${R.selfieScore}%;background:var(--success)"></span></div><span class="small muted">${RV.matchPass}% or more passes automatically</span></div>
         ${rvNote('sand', 'lock', 'The selfie is stored privately for verification and shown as your profile photo only if you choose it.', 'margin-top:12px')}`;
-      bar = `<button class="btn" data-go="${rvStep('bank') === 'done' ? 'r-status' : 'r-bank'}">${rvStep('bank') === 'done' ? 'Back to checklist' : 'Next: PAN and bank'}</button>${rvStep('bank') === 'done' ? '' : '<button class="btn sec" data-go="r-status">Back to checklist</button>'}`;
+      bar = rvHome() === 'p-verify' || rvStep('bank') === 'done' ? `<button class="btn" data-go="${rvHome()}">Back to checklist</button>`
+        : `<button class="btn" data-go="r-bank">Next: payout details</button><button class="btn sec" data-go="r-status">Back to checklist</button>`;
     } else if (st === 'review') {
       body = `${vf}<div style="margin-top:14px">${rvNote('warn', 'hourglass_top', `${S.tries >= 3 ? 'We couldn\'t get a clear match after 3 tries.' : `The match was ${R.selfieScore}%, a little low for an automatic pass.`} Our verification team will compare your photos, usually within 1 working day. We'll notify you.`)}</div>`;
-      bar = `<button class="btn" data-go="r-status">Back to checklist</button><button class="btn sec" data-act="rvSelfieRetry">Try again instead</button>`;
+      bar = `<button class="btn" data-go="${rvHome()}">Back to checklist</button><button class="btn sec" data-act="rvSelfieRetry">Try again instead</button>`;
     } else if (st === 'lowlight') {
       body = `${vf}<div style="margin-top:14px">${rvErr('We couldn\'t see your face clearly. Try again with the light in front of you.')}</div>
         <ul class="ticks" style="margin-top:10px">${['Face a window or a lamp, not away from it', 'Take off your cap, mask or sunglasses', 'Hold the phone at eye level'].map(x => `<li>${icon('lightbulb', '', 'font-size:18px;color:var(--warning)')}${x}</li>`).join('')}</ul>
@@ -555,7 +561,7 @@ screen('r-selfie', {
   spec: {
     lead: 'R5: a liveness check through the KYC provider\'s SDK, then a face match against the Aadhaar photo.',
     data: ['Result: <code>kyc_records.selfie_match_score</code> and <code>liveness_passed</code>', `Thresholds (sample): ${RV.matchPass}% or more passes; ${RV.matchReview}–${RV.matchPass - 1}% goes to an Admin (<code>needs_review</code>); lower fails`, 'Attempts this session'],
-    behaviour: ['Start selfie check → prompts "Blink twice" then "Turn your head left" (detected automatically, about 1.3 s each)', 'Then the shutter: capture → matching (1.2 s) → result', 'Pass → Next: PAN and bank, or Back to checklist', 'Too dark → tips and Try again; the third failure sends it to review', 'Weak match → In review; Try again instead is allowed', 'Without KYC done: a prompt to do KYC first'],
+    behaviour: ['Start selfie check → prompts "Blink twice" then "Turn your head left" (detected automatically, about 1.3 s each)', 'Then the shutter: capture → matching (1.2 s) → result', 'Pass → Next: payout details, or Back to checklist (Recruiters: back to their verification screen)', 'Too dark → tips and Try again; the third failure sends it to review', 'Weak match → In review; Try again instead is allowed', 'Without KYC done: a prompt to do KYC first'],
     fixture: ['Camera is simulated with a face icon in an oval; no real camera is opened', 'Prototype control picks the outcome: Pass (92%), Too dark, or Weak match (68%)'],
     validation: ['Liveness prompts must complete before the shutter appears', 'Up to 3 attempts, then manual review'],
     edge: ['Camera permission denied → explain and link to settings (States page)', 'Another face in frame or a photo of a photo → liveness fails like low light', 'Leaving mid-check resets to the start']
@@ -603,9 +609,11 @@ function rvIfscCheck(c) {
   return { err: `No bank uses the code ${c.slice(0, 4)}. Check the IFSC on your passbook or cheque.` };
 }
 screen('r-bank', {
-  title: 'PAN and bank', group: 'Rookie · Get verified', phase: 3, ref: 'R6',
+  title: 'Payout details', group: 'Rookie · Get verified', phase: 3, ref: 'R6',
   render() {
     const R = STATE.rookie; const B = R.bank; const name = rvName();
+    if (!R.payMethod) return rvPayChooser();
+    if (R.payMethod === 'upi') return rvUpiScreen();
     if (R.steps.bank === 'done' && B.pennyStage === 'ok') return {
       top: rvTop('PAN and bank'),
       body: `<div class="col" style="align-items:center;text-align:center;gap:6px;padding:12px 0 14px">${icon('account_balance', 'fill', 'font-size:50px;color:var(--success)')}<h2 class="h-d" style="font-size:22px;margin:4px 0 0">Payout account verified</h2><span class="small body">Earnings are paid here after each gig</span></div>
@@ -639,7 +647,7 @@ screen('r-bank', {
       : B.pennyStage === 'invalid' ? `<div style="margin-top:10px">${rvErr('The bank couldn\'t credit ₹1 to this account. It may be closed, or the number or IFSC is wrong. Check your passbook and try again.')}</div>` : '';
     return {
       top: rvTop('PAN and bank'),
-      body: `<p class="body" style="margin:0 0 12px;line-height:1.5">Earnings are paid to your bank after each gig. The account must be in the same name as your PAN.</p>
+      body: `<p class="body" style="margin:0 0 12px;line-height:1.5">Earnings are paid to your bank after each gig. The account must be in the same name as your PAN. <button class="link" data-act="rvPayMethod" data-arg="upi" style="min-height:0;padding:0">No PAN or passbook? Use a UPI ID</button></p>
         <div class="sec-h" style="margin-top:4px"><h2>1. PAN</h2>${B.panStage === 'ok' ? rvTag('done') : ''}</div>
         ${panBlock}
         <div class="sec-h"><h2>2. Bank account</h2>${R.steps.bank === 'review' ? rvTag('review') : ''}</div>
@@ -660,7 +668,7 @@ screen('r-bank', {
     };
   },
   spec: {
-    lead: 'R6: PAN, then a bank account confirmed by a ₹1 penny drop whose account-holder name must match the PAN. Needed to create the Rookie\'s Razorpay Route linked account.',
+    lead: 'R6: the Rookie picks how to be paid. Bank: PAN, then a bank account confirmed by a ₹1 penny drop whose account-holder name must match the PAN. UPI: a UPI ID (GPay, PhonePe, Paytm) whose registered name must match the Aadhaar name; no PAN needed. Bank path detail: whose account-holder name must match the PAN. Needed to create the Rookie\'s Razorpay Route linked account.',
     data: ['PAN check: KYC provider PAN API → <code>payout_accounts.pan_last4</code>, <code>pan_name_match</code>', 'Profile name: <code>profiles.full_name</code> (Basic profile)', 'IFSC → bank and branch: RBI IFSC list (fixture of 7 Chennai branches plus 13 bank codes)', 'Penny drop: provider bank-verification API → <code>account_holder_name</code>, <code>account_last4</code>, <code>ifsc</code>, <code>penny_drop_status</code>', 'After both pass, the <code>rookie-linked-account</code> Edge Function creates the Route account'],
     behaviour: ['Verify PAN → checking (1 s) → name and match score; Change re-opens the field', 'Name mismatch → Use the PAN name as my profile name (re-checks and passes), or Ask for a manual check (step goes In review)', 'Bank fields unlock after the PAN is verified', 'Verify with ₹1 deposit → sending (1.6 s) → verified summary, or mismatch / no-account messages', 'Mismatch → Use a different account (clears the fields) or Ask for a manual check', 'Verified: Next: background check (on-site) or Back to checklist; Change payout account starts again'],
     fixture: ['Prototype controls pick what the provider returns: PAN name matches or differs; ₹1 deposit name matches, differs, or no account', 'Any valid PAN works; the matching name is the profile name in capitals', 'The PAN, account number and IFSC are typed into a scratch object outside <code>STATE</code> and cleared after verification; only last 4 characters are kept'],
@@ -691,7 +699,67 @@ ACT.rvPanUseName = () => {
 };
 ACT.rvBankReview = () => { STATE.rookie.steps.bank = 'review'; render(false); toast('Sent to our team. We\'ll reply within 1 working day', 'hourglass_top'); };
 ACT.rvBankReset = () => { const B = STATE.rookie.bank; RVF.acct = ''; RVF.acct2 = ''; RVF.ifsc = ''; B.pennyStage = 'edit'; if (STATE.rookie.steps.bank === 'review' && B.panStage === 'ok') STATE.rookie.steps.bank = 'none'; render(false); };
-ACT.rvBankChange = () => { const R = STATE.rookie; R.steps.bank = 'none'; R.bank.pennyStage = 'edit'; RVF.acct = RVF.acct2 = RVF.ifsc = ''; render(false); toast('Payouts pause until the new account is verified', 'info'); };
+/* payout method chooser and the UPI path */
+const UPI_APPS = { okaxis: 'Google Pay', okhdfcbank: 'Google Pay', okicici: 'Google Pay', oksbi: 'Google Pay', ybl: 'PhonePe', ibl: 'PhonePe', axl: 'PhonePe', paytm: 'Paytm', ptyes: 'Paytm', pthdfc: 'Paytm', ptsbi: 'Paytm', apl: 'Amazon Pay' };
+const upiOk = v => /^[a-z0-9][a-z0-9._-]{1,255}@[a-z][a-z0-9]{1,63}$/.test(v);
+const upiApp = v => UPI_APPS[v.split('@')[1]] || 'your UPI app';
+function rvPayChooser() {
+  const card = (k, ic, h, d) => `<button class="radio-card" data-act="rvPayMethod" data-arg="${k}">${icon(ic, '', 'color:var(--accent-text)')}<span class="col" style="flex:1;gap:2px"><b>${h}</b><span class="small body">${d}</span></span>${icon('chevron_right', '', 'color:var(--muted)')}</button>`;
+  return {
+    top: rvTop('Payout details'),
+    body: `<h2 class="h-d" style="font-size:22px;margin:4px 0 6px">How do you want to be paid?</h2>
+      <p class="body" style="margin:0 0 14px;line-height:1.5">Earnings reach you after each gig. Pick whichever is easier; you can change it later.</p>
+      <div class="col" style="gap:8px">${card('upi', 'qr_code_2', 'UPI ID', 'GPay, PhonePe, Paytm or any UPI app. No PAN or passbook needed. About 1 minute.')}${card('bank', 'account_balance', 'Bank account', 'PAN, account number and IFSC. Checked with a ₹1 deposit. About 4 minutes.')}</div>
+      ${rvNote('sand', 'badge', 'The name on your payout account must match the name on your Aadhaar.', 'margin-top:12px')}`,
+    bar: `<button class="btn sec" data-go="r-status">Back to checklist</button>`
+  };
+}
+function rvUpiScreen() {
+  const R = STATE.rookie; const U = R.upi; const d = U.draft.trim().toLowerCase(); const ok = upiOk(d);
+  const who = R.kycName || rvName(); const next = rvNeeds().includes('bg') && rvStep('bg') === 'none';
+  if (R.steps.bank === 'done') return {
+    top: rvTop('Payout details'),
+    body: `<div class="col" style="align-items:center;text-align:center;gap:6px;padding:12px 0 14px">${icon('qr_code_2', '', 'font-size:50px;color:var(--success)')}<h2 class="h-d" style="font-size:22px;margin:4px 0 0">UPI ID verified</h2><span class="small body">Earnings are paid here after each gig</span></div>
+      <div class="card"><div class="kv"><span class="body">UPI ID</span><b>${esc(R.upiId)}</b></div><div class="divider" style="margin:4px 0"></div>
+        <div class="kv"><span class="body">App</span><b>${esc(upiApp(R.upiId))}</b></div><div class="divider" style="margin:4px 0"></div>
+        <div class="kv"><span class="body">Registered name</span><b>${esc(R.upiName)} ${icon('check_circle', 'fill', 'font-size:16px;color:var(--success);vertical-align:-3px')}</b></div></div>`,
+    bar: `<button class="btn" data-go="${next ? 'r-bgcheck' : 'r-status'}">${next ? 'Next: background check' : 'Back to checklist'}</button><button class="btn sec" data-act="rvBankChange">Change payout account</button>`
+  };
+  const res = U.stage === 'mismatch' ? `<div class="card rv-res warn" style="margin-top:4px"><div class="row" style="gap:10px;align-items:flex-start">${icon('warning', 'fill', 'color:var(--warning)')}<span class="col" style="flex:1;gap:2px"><b>The name doesn't match</b><span class="small body">Registered on this UPI ID: <b>${esc(R.upiName)}</b> (${U.score}% match with ${esc(who)})</span></span></div>
+        <p class="small body" style="margin:10px 0 8px;line-height:1.5">Payouts can only go to your own account. Use a UPI ID linked to your own bank account, or ask our team to check.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sec sm" data-act="rvUpiReset">Use a different UPI ID</button>${R.steps.bank === 'review' ? '<span class="tag t-warn">Sent for review</span>' : '<button class="btn sec sm" data-act="rvBankReview">Ask for a manual check</button>'}</div></div>`
+    : U.stage === 'notfound' ? rvErr('No UPI account was found for this ID. Check the spelling, or copy it from your UPI app\'s profile page.') : '';
+  return {
+    top: rvTop('Payout details'),
+    body: `<p class="body" style="margin:0 0 12px;line-height:1.5">Earnings are sent to this UPI ID after each gig. It must be registered in your own name. <button class="link" data-act="rvPayMethod" data-arg="bank" style="min-height:0;padding:0">Use a bank account instead</button></p>
+      <div class="field"><label for="rv-upi">UPI ID</label><input class="input" id="rv-upi" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname@okaxis" value="${esc(U.draft)}" data-model="rookie.upi.draft" data-after="rvUpiTyped" aria-invalid="${d.length > 3 && d.includes('@') && !ok}" ${U.stage === 'checking' ? 'disabled' : ''}>
+        ${!d ? '<span class="hint">Find it in GPay, PhonePe or Paytm under your profile. It looks like name@okaxis or 98400xxxxx@ybl</span>' : ok ? rvOk(`Looks like a ${esc(upiApp(d))} ID`) : d.includes('@') && d.split('@')[1].length > 1 ? rvErr('A UPI ID is letters or numbers, then @, then the app\'s handle') : '<span class="hint">Keep typing: name@handle</span>'}</div>
+      ${U.stage === 'checking' ? `<div class="card rv-res"><div class="row" style="gap:10px">${icon('progress_activity', 'spin', 'color:var(--accent-text)')}<span class="col"><b>Checking ${esc(d)}</b><span class="small body">The bank tells us the name registered on it. A few seconds.</span></span></div></div>` : res}
+      ${rvNote('sand', 'lock', 'We only check the name on the UPI ID. No money is taken and no UPI PIN is ever asked for.', 'margin-top:12px')}
+      ${rvDemo('provider result', `${rvSeg('UPI check result', U.demo, [['match', 'Name matches'], ['diff', 'Other name'], ['none', 'Not found']], 'rvUpiDemo')}<span class="small muted">Any valid ID works, like arun.k@okaxis</span>`)}`,
+    bar: `<button class="btn" data-act="rvUpiVerify" ${ok && U.stage === 'edit' ? '' : 'aria-disabled="true"'} data-why="${esc(U.stage === 'checking' ? 'Checking, one moment' : U.stage === 'mismatch' ? 'Use a different UPI ID or ask for a manual check' : 'Enter a valid UPI ID, like name@okaxis')}">${icon('fact_check')}Verify UPI ID</button>
+      ${R.steps.bank === 'review' ? '<button class="btn sec" data-go="r-status">Back to checklist</button>' : ''}`
+  };
+}
+ACT.rvPayMethod = m => { STATE.rookie.payMethod = m; render(true); };
+ACT.rvUpiTyped = () => { const U = STATE.rookie.upi; if (U.stage !== 'checking') U.stage = 'edit'; if (STATE.rookie.steps.bank === 'review') STATE.rookie.steps.bank = 'none'; };
+ACT.rvUpiDemo = v => { const U = STATE.rookie.upi; U.demo = v; if (U.stage !== 'checking') U.stage = 'edit'; render(false); };
+ACT.rvUpiReset = () => { const R = STATE.rookie; R.upi.draft = ''; R.upi.stage = 'edit'; if (R.steps.bank === 'review') R.steps.bank = 'none'; render(false); };
+ACT.rvUpiVerify = () => {
+  const R = STATE.rookie; const U = R.upi; const d = U.draft.trim().toLowerCase(); if (!upiOk(d)) return;
+  U.stage = 'checking'; render(false);
+  setTimeout(() => {
+    if (U.stage !== 'checking') return;
+    if (U.demo === 'none') { U.stage = 'notfound'; render(false); return; }
+    const who = R.kycName || rvName();
+    R.upiName = U.demo === 'match' ? who.toUpperCase() : 'P R K ENTERPRISES'; R.upiId = d;
+    U.score = rvNameScore(R.upiName, who);
+    if (U.score >= 80) { U.stage = 'ok'; R.steps.bank = 'done'; toast('UPI ID verified. Payouts will go here', 'qr_code_2'); }
+    else U.stage = 'mismatch';
+    render(false);
+  }, 1200);
+};
+ACT.rvBankChange = () => { const R = STATE.rookie; R.payMethod = null; R.upi.stage = 'edit'; R.upi.draft = ''; R.steps.bank = 'none'; R.bank.pennyStage = 'edit'; RVF.acct = RVF.acct2 = RVF.ifsc = ''; render(false); toast('Payouts pause until the new account is verified', 'info'); };
 ACT.rvPenny = () => {
   const R = STATE.rookie; const B = R.bank; const ic = rvIfscCheck(RVF.ifsc);
   B.pennyStage = 'sending'; render(false);

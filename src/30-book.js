@@ -35,15 +35,71 @@ function ensureBooking() {
   STATE.docs.gigPhotos = [];
   return STATE.booking;
 }
-const STEPS = ['Details', 'Where and when', 'Price', 'Review'];
-function stepHead(n) {
-  return `<div class="steps" aria-label="Step ${n} of 4: ${STEPS[n - 1]}">${STEPS.map((s, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('')}</div>
-    <div class="small muted" style="font-weight:800;margin:6px 0 12px">Step ${n} of 4 · ${STEPS[n - 1]}</div>`;
+const STEPS = ['Category', 'Describe the job', 'Where and when', 'Price and payment', 'Review and publish'];
+/* posting top bar: back, "Step n of 5" with a segmented progress bar, close */
+function postTop(n) {
+  return `<header class="top post-top"><button class="ib" data-act="${NAV.trail.length ? 'back' : 'postExit'}" aria-label="Back">${icon('arrow_back')}</button>
+    <div class="post-prog" aria-label="Step ${n} of ${STEPS.length}: ${STEPS[n - 1]}"><span>Step ${n} of ${STEPS.length}</span><div class="steps">${STEPS.map((s, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('')}</div></div>
+    <button class="ib" data-act="postExit" aria-label="Close and keep the draft">${icon('close')}</button></header>`;
 }
+const postHead = (h, sub) => `<h2 class="post-h">${h}</h2>${sub ? `<p class="post-sub">${sub}</p>` : ''}`;
+ACT.postExit = () => { if (PRICE.draft().count) toast('Draft saved. Pick up where you left off from Home', 'edit_note'); go('p-home', { jump: true }); };
 function whenText(B) {
   if (B.where === 'remote') return B.deadline ? `Due by ${dayLabel(B.deadline)}` : 'No deadline yet';
   return B.dateIdx != null && B.slot ? `${dayLabel(B.dateIdx)} · ${B.slot}` : 'No date yet';
 }
+
+/* ---------- Step 1: category, tasks and job title ---------- */
+function vPost(sel) {
+  const p = PRICE.draft(); const m = [];
+  if (!sel) m.push('Pick a category to get started');
+  else if (!p.count || STATE.draft.cat !== sel) m.push('Add at least one task');
+  else if (STATE.booking.title.trim().length < 5) m.push('Give your gig a title of at least 5 characters');
+  return m;
+}
+screen('p-post', {
+  title: 'Post a gig', group: 'Partner · Post & book', phase: 2, ref: 'P2–P3',
+  enter() { STATE.ui.postCat = STATE.draft.cat || STATE.ui.postCat || null; },
+  render() {
+    const sel = STATE.ui.postCat; const c = sel && cat(sel); const p = PRICE.draft();
+    const has = c && p.count && STATE.draft.cat === sel;
+    const B = has ? ensureBooking() : null; const miss = vPost(sel);
+    const tl = B ? B.title.trim().length : 0;
+    return {
+      top: postTop(1),
+      body: `${postHead('What do you need help with?', 'Select a category to get started.')}
+        <div class="catgrid" role="group" aria-label="Category">${DATA.categories.filter(x => x.active !== false).map(x => { const g = grp(x.group); return `<button class="catcard" aria-pressed="${sel === x.id}" data-act="postPickCat" data-arg="${x.id}">
+          <span class="cc-ic" style="background:${g.color};color:${g.ink}">${icon(x.icon)}</span><b>${esc(x.name)}</b><span class="small muted">${rs(x.range[0])}–${rs(x.range[1])}</span>${sel === x.id ? `<span class="cc-tick">${icon('check', '', 'font-size:16px')}</span>` : ''}</button>`; }).join('')}</div>
+        ${c ? `<div class="sec-h" id="post-tasks"><h2>Add ${esc(c.name.toLowerCase())} tasks</h2><span class="small muted">GST included</span></div>
+          <div class="col" style="gap:10px">${DATA.tasks.filter(t => t.cat === sel).map(taskRow).join('')}</div>
+          ${has && p.short > 0 ? `<div class="notice" style="background:var(--warning-soft);color:#854D0E;margin-top:12px">${icon('info')}<span>Add ${rs(p.short)} more to reach the ${rs(p.min)} minimum for ${esc(c.name.toLowerCase())} gigs.</span></div>` : ''}
+          <div class="card" style="margin-top:16px"><div class="field" style="margin:0"><label for="g-title">Job title</label>
+            ${B ? `<input class="input" id="g-title" maxlength="80" value="${esc(B.title)}" data-model="booking.title" placeholder="e.g. Deep clean before Diwali" aria-invalid="${tl < 5}" aria-describedby="g-title-h">
+              <span class="row" style="justify-content:space-between" id="g-title-h">${tl < 5 ? `<span class="err">${icon('error')}At least 5 characters</span>` : '<span class="hint">Give your gig a short, clear title</span>'}<span class="hint">${B.title.length}/80</span></span>`
+              : `<input class="input" id="g-title" disabled placeholder="Add a task first"><span class="hint">We suggest a title from your tasks; you can change it</span>`}</div></div>` : ''}`,
+      bar: `${has ? `<div class="row" style="justify-content:space-between"><span class="small body">${p.count} ${p.count === 1 ? 'task' : 'tasks'} · ${esc(c.name)}</span><b class="money">${rs(p.sub)}</b></div>` : ''}
+        <button class="btn" data-act="postContinue" ${miss.length ? 'aria-disabled="true"' : ''} data-why="${esc(miss[0] || '')}">Continue${icon('arrow_forward')}</button>`
+    };
+  },
+  spec: {
+    lead: 'Posting step 1 of 5. Reached from the Post a gig banner (new Partners) or the + button (regular Partners) on Home. Pick a category, add its tasks and name the gig.',
+    data: ['Categories: active <code>categories</code> with their typical range', 'Tasks: task templates for the picked category (the draft, <code>STATE.draft</code>)', 'Job title: <code>gigs.title</code>, suggested from the first task'],
+    behaviour: ['Category card → selects it and lists its tasks', 'Task row → task sheet; Add → draft, then a − n + stepper', 'A task from a different category than the draft asks to replace the draft', 'Continue routes by guard: [under the minimum] → minimum sheet; [no Rookie covers this area] → Cannot fulfil; [valid] → Describe the job', 'Close → Home, the draft is kept'],
+    fixture: ['Categories, tasks and prices are fixtures from <code>DATA</code>'],
+    validation: ['A category, at least one task and a title of 5–80 characters', 'Subtotal must reach the category minimum'],
+    edge: ['Existing draft → its category is preselected with the tasks already added', 'Category switched off in Admin → hidden here']
+  }
+});
+ACT.postPickCat = id => {
+  STATE.ui.postCat = id; render(false);
+  setTimeout(() => { const s = $('#post-tasks'), sc = $('#phone .scroll'); if (s && sc) sc.scrollTo({ top: s.offsetTop - sc.offsetTop - 8, behavior: 'smooth' }); }, 30);
+};
+ACT.postContinue = () => {
+  const p = PRICE.draft();
+  if (p.short > 0) { openSheet('sheet-min'); return; }                                    // guard: minimum order
+  if (!covers(STATE.location.area, p.cat.id)) { go('cannot-fulfil'); return; }             // guard: no Rookie covers the draft
+  go('p-details');
+};
 
 /* ---------- gig photos (the "required documents" for a Partner) ---------- */
 const MAX_PHOTOS = 5, MAX_MB = 10;
@@ -67,11 +123,11 @@ screen('p-details', {
     const both = c.where.length > 1; const miss = vDetails(B);
     const tl = B.title.trim().length, dl = B.desc.trim().length;
     return {
-      body: `${stepHead(1)}
-        <div class="card row" style="padding:12px;gap:10px">${art(c.id, 44, 'width:44px;flex:none')}<span class="col" style="flex:1;min-width:0"><b>${esc(c.name)} · ${p.count} ${p.count === 1 ? 'task' : 'tasks'}</b><span class="small body" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.lines.map(l => esc(l.t.name) + (l.qty > 1 ? ' × ' + l.qty : '')).join(', ')}</span></span><b class="money">${rs(p.sub)}</b></div>
-        <div class="field" style="margin-top:16px"><label for="g-title">Title</label><input class="input" id="g-title" maxlength="80" value="${esc(B.title)}" data-model="booking.title" aria-invalid="${tl > 0 && tl < 5}" aria-describedby="g-title-h">
-          <span class="row" style="justify-content:space-between" id="g-title-h">${tl > 0 && tl < 5 ? `<span class="err">${icon('error')}At least 5 characters</span>` : '<span class="hint">Shown to Rookies in their feed</span>'}<span class="hint">${B.title.length}/80</span></span></div>
-        <div class="field"><label for="g-desc">What needs doing?</label><textarea class="input" id="g-desc" rows="4" maxlength="2000" data-model="booking.desc" placeholder="${esc(c.id === 'design' ? 'Shop name, colours you like, where the logo will be used…' : 'Which rooms, how big, anything the Rookie should bring or know…')}" aria-invalid="${dl > 0 && dl < 20}">${esc(B.desc)}</textarea>
+      top: postTop(2),
+      body: `${postHead('Describe the job', 'Be as detailed as you can. It helps the right Rookie say yes.')}
+        <div class="card row" style="padding:12px;gap:10px">${art(c.id, 44, 'width:44px;flex:none')}<span class="col" style="flex:1;min-width:0"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(B.title)}</b><span class="small body" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)} · ${p.lines.map(l => esc(l.t.name) + (l.qty > 1 ? ' × ' + l.qty : '')).join(', ')}</span></span><button class="link" data-go="p-post" style="min-height:32px">Edit</button></div>
+        ${tl < 5 ? `<span class="err" style="margin-top:6px">${icon('error')}Add a title of at least 5 characters in step 1</span>` : ''}
+        <div class="field" style="margin-top:16px"><label for="g-desc">What needs doing?</label><textarea class="input" id="g-desc" rows="4" maxlength="2000" data-model="booking.desc" placeholder="${esc(c.id === 'design' ? 'Shop name, colours you like, where the logo will be used…' : 'Which rooms, how big, anything the Rookie should bring or know…')}" aria-invalid="${dl > 0 && dl < 20}">${esc(B.desc)}</textarea>
           <span class="row" style="justify-content:space-between">${dl > 0 && dl < 20 ? `<span class="err">${icon('error')}${20 - dl} more characters</span>` : '<span class="hint">Phone numbers and links are hidden until booking</span>'}<span class="hint">${B.desc.length}/2000</span></span></div>
         <div class="field"><span class="lbl">Where is the work done?</span>${both ? `<div class="seg" role="group" aria-label="Where"><button aria-pressed="${B.where === 'onsite'}" data-act="setWhere" data-arg="onsite">${icon('home_pin', '', 'font-size:18px;vertical-align:-4px')} At my place</button><button aria-pressed="${B.where === 'remote'}" data-act="setWhere" data-arg="remote">${icon('laptop_mac', '', 'font-size:18px;vertical-align:-4px')} Remote</button></div>`
           : `<span class="tag ${B.where === 'remote' ? 't-info' : 't-sand'}" style="height:30px;font-size:13px;align-self:flex-start">${icon(B.where === 'remote' ? 'laptop_mac' : 'home_pin', '', 'font-size:16px')}${B.where === 'remote' ? 'Remote only' : 'At your place only'}</span>`}</div>
@@ -85,7 +141,7 @@ screen('p-details', {
     };
   },
   spec: {
-    lead: 'Posting step 1 (P3). Title, description and photos. Photos are the Partner side of "document upload": camera or file, preview, replace and remove.',
+    lead: 'Posting step 2 of 5 (P3). Description, remote or on-site, and photos. The title is set in step 1. Photos are the Partner side of "document upload": camera or file, preview, replace and remove.',
     data: ['Title (max 80) and description (max 2000): <code>gigs.title</code>, <code>gigs.description</code>', 'Photos: Supabase Storage bucket <code>gig-media</code>, paths in <code>gigs.photo_paths</code>', 'Remote / on-site: only offered when the category allows both'],
     behaviour: ['Take photo → camera sheet (shutter adds a photo)', 'Choose file → the device file picker; the chosen image really previews', 'Thumbnail → preview sheet with Replace (camera or file) and Remove; the first photo is the cover', 'Remote / At my place switches the photo rule', 'Continue → Where and when, disabled until valid (tapping it says what is missing)'],
     fixture: ['Camera is simulated; file upload is real and stays in the browser (nothing is sent)', 'Opened from the menu with an empty draft → a sample Deep clean draft is loaded'],
@@ -180,7 +236,8 @@ screen('p-where', {
     const sum = msSum(B); const ok = covers(L.area, B.cat);
     const deadlines = [2, 3, 5, 7, 14];
     return {
-      body: `${stepHead(2)}
+      top: postTop(3),
+      body: `${postHead('Where and when', B.where === 'remote' ? 'Set a deadline for the delivery.' : 'Where the Rookie comes, and when.')}
         ${B.where === 'onsite' ? `<div class="sec-h" style="margin-top:0"><h2>Address</h2></div>
           <div class="card" style="padding:0;overflow:hidden"><div class="maps" style="height:120px;border-radius:0"><span class="road" style="top:48px"></span><span class="road v" style="left:150px"></span>${icon('location_on', 'fill', 'font-size:40px;color:var(--danger);position:relative;top:-8px')}</div>
             <div class="row" style="padding:12px 14px;align-items:flex-start">${icon(L.label === 'Home' ? 'home' : 'location_on', '', 'color:var(--accent-text)')}<span class="col" style="flex:1;min-width:0"><b>${esc(L.label)}</b><span class="small body">${L.line ? esc(L.line) + ', ' : ''}${esc(L.area)} ${esc(L.pin)}</span>
@@ -208,7 +265,7 @@ screen('p-where', {
     };
   },
   spec: {
-    lead: 'Posting step 2 (P4). On-site: saved or new address and a time slot. Remote: a deadline. Length 1–7 days; more than one day splits the amount into milestones.',
+    lead: 'Posting step 3 of 5 (P4). On-site: saved or new address and a time slot. Remote: a deadline. Length 1–7 days; more than one day splits the amount into milestones.',
     data: ['Address: <code>addresses</code> (from Location); stored as a map point so the Rookie can navigate', 'Slot: <code>gigs.slot_start</code> in IST; full slots come from Rookie availability', 'Milestones: <code>gig_milestones</code> (seq, title, amount, due date) — amounts must sum to the gig amount'],
     behaviour: ['Change → Location, which returns here', 'Add full address → address sheet', 'Date and time → slot sheet (overlay, not in the back stack)', 'Deadline chip sets the remote due date', 'Length − / + resplits milestones evenly; amounts are editable; Split evenly fixes a mismatch', 'Continue: [area not covered] → Cannot fulfil; [valid] → Price; otherwise disabled with the reason'],
     fixture: ['Slots and full slots are fixtures; today is Fri 16 Oct 2026, 9:41 am'],
@@ -257,7 +314,8 @@ screen('p-price', {
     const T = { fixed: ['sell', 'Fixed price', 'One price for the whole job, paid now and held until done.'], hourly: ['schedule', 'Hourly', 'Rate × expected hours now. Timer rounds up to 15 min; unused time is refunded, extra time needs your OK.'], inspect: ['search', 'Inspect and quote', 'Visit fee now. The Rookie sends a quote on site; the visit fee counts towards it.'] };
     const rf = STATE.draft.rookieFirst && rookie(STATE.draft.rookieFirst);
     return {
-      body: `${stepHead(3)}
+      top: postTop(4),
+      body: `${postHead('Price and payment', 'Set by your tasks. Choose how to find a Rookie and how to pay.')}
         <div class="sec-h" style="margin-top:0"><h2>Pricing</h2><span class="small muted">Set by your tasks</span></div>
         <div class="col" style="gap:8px">${c.pricing.map(k => `<div class="radio-card ${k === type ? 'on' : 'off'}" aria-current="${k === type}">${icon(T[k][0], '', 'color:var(--accent-text)')}<span class="col" style="flex:1"><b>${T[k][1]}</b><span class="small body">${k === type ? T[k][2] : 'Not used by the tasks in this gig'}</span></span>${k === type ? icon('check_circle', 'fill', 'color:var(--success)') : ''}</div>`).join('')}</div>
         ${hl ? `<div class="card row" style="justify-content:space-between;margin-top:10px"><span class="col"><b>Expected hours</b><span class="small body">${rs(hl.t.price)} per hour</span></span>
@@ -274,7 +332,7 @@ screen('p-price', {
     };
   },
   spec: {
-    lead: 'Posting step 3 (P5). Pricing type, hours for hourly work, match mode and Online or Cash.',
+    lead: 'Posting step 4 of 5 (P5). Pricing type, hours for hourly work, match mode and Online or Cash.',
     data: ['Pricing type comes from the tasks in the draft (fixed, hourly or inspect and quote)', 'Allowed types and usual match mode: <code>categories</code>', `Cash cap: settings <code>cash_cap_paise</code> (sample ${rs(setting('cashCap'))})`],
     behaviour: ['Hours − / + recomputes rate × hours (1–8 h)', 'Instant / I choose sets the match mode', 'Online selects online payment', 'Cash: [remote gig] or [amount over the cash cap] → explanation sheet, stays Online; [allowed] → selects cash', 'Continue → Review and book'],
     fixture: ['Cash cap, booking fee and the first offer window are sample values'],
@@ -313,7 +371,7 @@ function vReview(B) {
   return m;
 }
 screen('p-review', {
-  title: 'Review and book', group: 'Partner · Post & book', phase: 3, ref: 'P6',
+  title: 'Review and publish', group: 'Partner · Post & book', phase: 3, ref: 'P6',
   render() {
     const B = ensureBooking(); const P = PRICE.total(); const k = B.contact; const L = STATE.location; const ph = STATE.docs.gigPhotos;
     const miss = vReview(B); const remote = B.where === 'remote';
@@ -321,14 +379,16 @@ screen('p-review', {
     const fee = setting('bookingFee');
     const otherErr = k.other && k.otherPhone.length >= 10 && !mobileOk(k.otherPhone);
     return {
-      body: `${stepHead(4)}
-        <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><span class="col" style="min-width:0;flex:1"><span class="small muted" style="font-weight:800">${esc(cat(B.cat).name.toUpperCase())} · ${B.match === 'instant' ? 'INSTANT' : 'YOU CHOOSE'}</span><b style="font-size:17px">${esc(B.title)}</b></span><button class="link" data-go="p-details" style="min-height:32px">Edit</button></div>
-          ${B.desc ? `<p class="small body" style="margin:6px 0 0;line-height:1.5">${esc(B.desc.length > 140 ? B.desc.slice(0, 140) + '…' : B.desc)}</p>` : ''}
-          ${ph.length ? `<div class="row" style="gap:6px;margin-top:10px">${ph.map(x => `<span style="width:52px;flex:none">${photoImg(x, 52)}</span>`).join('')}</div>` : ''}</div>
-        <div class="card" style="margin-top:10px">
-          <div class="row" style="align-items:flex-start">${icon(remote ? 'laptop_mac' : 'location_on', '', 'color:var(--accent-text)')}<span class="col" style="flex:1;min-width:0"><b>${remote ? 'Remote' : esc(L.label)}</b><span class="small body">${remote ? 'Rookies across India' : (L.line ? esc(L.line) + ', ' : '') + esc(L.area) + ' ' + esc(L.pin)}</span></span>${remote ? '' : '<button class="link" data-go="location" style="min-height:32px">Change</button>'}</div>
-          <div class="divider"></div>
-          <div class="row" style="align-items:flex-start">${icon('calendar_month', '', `color:${noSlot ? 'var(--danger)' : 'var(--accent-text)'}`)}<span class="col" style="flex:1"><b style="${noSlot ? 'color:var(--danger)' : ''}">${esc(whenText(B))}</b><span class="small body">${B.days} ${B.days === 1 ? 'day' : 'days'}${B.days > 1 ? ` · ${B.milestones.length} milestones` : ''}</span></span>${remote ? '<button class="link" data-go="p-where" style="min-height:32px">Change</button>' : `<button class="link" data-sheet="sheet-slot" style="min-height:32px">${noSlot ? 'Pick' : 'Change'}</button>`}</div></div>
+      top: postTop(5),
+      body: `${postHead('Review and publish', 'Check everything before your gig goes to Rookies.')}
+        <div class="rv-sum">
+          <div class="rv-row"><span class="role-ic" style="background:${grp(cat(B.cat).group).color};color:${grp(cat(B.cat).group).ink}">${icon(cat(B.cat).icon)}</span><span class="col" style="flex:1;min-width:0"><span class="rv-k">Category</span><b>${esc(cat(B.cat).name)} · ${B.match === 'instant' ? 'Instant match' : 'You choose'}</b></span><button class="link" data-go="p-post">Edit</button></div>
+          <div class="rv-row"><span class="col" style="flex:1;min-width:0"><span class="rv-k">Gig title</span><b>${esc(B.title)}</b></span><button class="link" data-go="p-post">Edit</button></div>
+          <div class="rv-row"><span class="col" style="flex:1;min-width:0"><span class="rv-k">Description</span><span class="small body" style="line-height:1.5">${B.desc ? esc(B.desc.length > 140 ? B.desc.slice(0, 140) + '…' : B.desc) : 'No description yet'}</span>
+            ${ph.length ? `<div class="row" style="gap:6px;margin-top:8px">${ph.map(x => `<span style="width:44px;flex:none">${photoImg(x, 44)}</span>`).join('')}</div>` : ''}</span><button class="link" data-go="p-details">Edit</button></div>
+          <div class="rv-row rv-2"><span class="col" style="flex:1;min-width:0"><span class="rv-k">${P.inspect ? 'Visit fee' : 'Budget'} <button class="link" data-go="p-price">Edit</button></span><b class="money">${rs(P.sub)}</b><span class="small muted">${P.inspect ? 'Quote after the visit' : P.hourly ? 'Hourly' : 'Fixed'}</span></span>
+            <span class="col" style="flex:1;min-width:0"><span class="rv-k">${remote ? 'Deadline' : 'Date and time'} ${remote ? '<button class="link" data-go="p-where">Edit</button>' : `<button class="link" data-sheet="sheet-slot">${noSlot ? 'Pick' : 'Edit'}</button>`}</span><b style="${noSlot ? 'color:var(--danger)' : ''}">${esc(whenText(B))}</b><span class="small muted">${B.days} ${B.days === 1 ? 'day' : 'days'}${B.days > 1 ? ` · ${B.milestones.length} milestones` : ''}</span></span></div>
+          <div class="rv-row"><span class="col" style="flex:1;min-width:0"><span class="rv-k">Location</span><span class="row" style="gap:4px;align-items:flex-start">${icon(remote ? 'laptop_mac' : 'location_on', 'fill', 'font-size:18px;color:var(--accent-text)')}<b>${remote ? 'Remote · Rookies across India' : (L.line ? esc(L.line) + ', ' : '') + esc(L.area) + ' ' + esc(L.pin)}</b></span></span>${remote ? '' : '<button class="link" data-go="location">Edit</button>'}</div></div>
         <div class="sec-h"><h2>Your details</h2></div>
         <div class="field"><label for="rv-name">Your name</label><input class="input" id="rv-name" autocomplete="name" value="${esc(k.name)}" data-model="booking.contact.name" aria-invalid="${k.name.trim().length < 2}">${k.name.trim().length < 2 ? `<span class="err">${icon('error')}Add your name</span>` : ''}</div>
         <div class="field"><span class="lbl">Mobile</span><div class="input row" style="justify-content:space-between;background:var(--paper)"><span>+91 ${esc(k.phone.replace(/(\d{5})(\d{5})/, '$1 $2'))}</span><span class="tag t-ok">${icon('verified', 'fill', 'font-size:14px')}Verified</span></div><span class="hint">The Rookie never sees your number. Calls go through a masked line.</span></div>
@@ -354,11 +414,11 @@ screen('p-review', {
           ${B.days > 1 ? `<div class="divider"></div>${B.milestones.map((m, i) => `<div class="kv"><span class="body">${i + 1}. ${esc(m.title)}</span><span>${rs(Number(m.amount) || 0)}</span></div>`).join('')}` : ''}</div>
         <div class="policy"><b>${icon('event_busy', '', 'font-size:18px;vertical-align:-4px')} Cancellation</b><span>Free until ${setting('cancelWindowHours')} h before the start. After that, or once the Rookie is on the way, a ${rs(setting('cancelFee'))} fee goes to the Rookie. Full refund if no Rookie takes the gig.</span><button class="link" data-sheet="sheet-policy" style="min-height:32px;padding:0">Full policy</button></div>
         <label class="check card" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="rv-consent" data-model="booking.consent" ${B.consent ? 'checked' : ''}><span>I agree to the <button class="link" data-sheet="sheet-policy" style="min-height:0;padding:0;display:inline">Partner terms and cancellation policy</button>, and the photos and description are accurate.</span></label>`,
-      bar: `${miss.length ? `<span class="small" style="text-align:center;color:var(--muted);font-weight:700">${esc(miss[0])}</span>` : ''}<button class="btn" data-act="book" ${miss.length ? 'aria-disabled="true"' : ''} data-why="${esc(miss[0] || '')}">${P.payNow ? `Book · ${rs(P.payNow)}` : 'Book · nothing to pay now'}</button>`
+      bar: `${miss.length ? `<span class="small" style="text-align:center;color:var(--muted);font-weight:700">${esc(miss[0])}</span>` : ''}<button class="btn" data-act="book" ${miss.length ? 'aria-disabled="true"' : ''} data-why="${esc(miss[0] || '')}">${P.payNow ? `Post gig · ${rs(P.payNow)}` : 'Post gig · nothing to pay now'}${icon('send')}</button>`
     };
   },
   spec: {
-    lead: 'Posting step 4 (P6): one screen to check everything, fill in contact details, agree to the policy and pay.',
+    lead: 'Posting step 5 of 5 (P6), Review and publish: one screen to check everything, fill in contact details, agree to the policy and pay.',
     data: ['Summary: shared <code>STATE.booking</code> + <code>STATE.draft</code>', 'Price: gig-rules §6 — partner_pays = gig amount + booking fee; cash gigs pay only the booking fee online', 'Policy: gig-rules §5 with sample values', 'GSTIN: <code>profiles.gstin</code> (optional)'],
     behaviour: ['Edit / Change links go back to that step (unwinding the stack)', 'Pick / Change date → slot sheet over this screen', 'Someone else will be there → name and mobile fields', 'GST invoice → GSTIN field with live format check', 'Full policy → policy sheet', 'Book: [cash and nothing to pay now] → gig posted, Finding a Rookie; otherwise → Razorpay checkout sheet'],
     fixture: ['Name and mobile come from sign-up (or the sample Partner, Priya Raman)', 'The first-gig booking fee waiver is a sample promo'],

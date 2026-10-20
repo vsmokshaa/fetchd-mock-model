@@ -2,7 +2,7 @@
 
 This is the coded, high-fidelity Fetchd prototype, presented as a developer reference. It has three parts:
 
-- **Screen navigator (left):** all 72 screens, a search box and the prototype controls.
+- **Screen navigator (left):** all 75 screens, a search box and the prototype controls.
 - **Live preview (centre):** the real Fetchd UI. Phone screens show in a phone frame and Admin pages in a browser frame. Every interaction works.
 - **Build spec (right):** for each screen, its purpose, data, behaviour on each tap, fixture vs real, validation, edge cases, navigation, states and implementation status.
 
@@ -25,7 +25,7 @@ This builds `dist/index.html` and serves it at <http://localhost:4173/#/welcome>
 | Command | What it does |
 |---|---|
 | `npm run build` | Regenerates `src/84-inventory.js` from `docs/screen-inventory.md`, then builds `dist/` |
-| `npm run check` | Static checks: 72 screens, 72 specs and 34 sheets are present, inventory and backend map ids are valid, cited decision numbers exist, the build is reproducible and the page makes no network calls |
+| `npm run check` | Static checks: 75 screens, 75 specs and 34 sheets are present, inventory and backend map ids are valid, cited decision numbers exist, the build is reproducible and the page makes no network calls |
 | `npm run serve` | Serves `dist/` with the security headers in `public/_headers` |
 
 ## Using it
@@ -66,7 +66,7 @@ Each heading in the spec panel carries a source label, so you can tell verified 
 src/                  the prototype source (single source of truth)
   index_tpl.html      page shell; build fills in the CSS and JS markers
   base.css, NN-*.css  styles, concatenated in name order
-  01–80-*.js          the original 72-screen prototype (data, router, screens, admin, reference pages)
+  01–80-*.js          the 75-screen prototype (data, router, screens, admin, reference pages)
   84-inventory.js     GENERATED from docs/screen-inventory.md
   85-handoff.js       backend needs per screen: doc-cited (Docs) or still Inferred
   90-explorer.*       developer explorer layer (spec additions, search, controls, index and handoff pages)
