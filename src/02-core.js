@@ -274,6 +274,7 @@ document.addEventListener('keydown', e => {
 function boot() {
   const icons = document.fonts && document.fonts.load ? document.fonts.load('24px "Material Symbols Rounded"', 'home') : Promise.resolve([1]);
   Promise.race([icons, new Promise(r => setTimeout(() => r([]), 2500))]).then(f => { if (!f || !f.length) document.documentElement.classList.add('no-icons'); });
+  icons.then(f => { if (f && f.length) document.documentElement.classList.remove('no-icons'); });   // slow font: swap the dots for icons once it arrives
   const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
   go(SCREENS[id] ? id : ORDER[0], { jump: true });
 }

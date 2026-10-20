@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .skip:focus{left:8px}
 .ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;width:1em;height:1em;overflow:hidden;flex:none;user-select:none}
 .ms.fill{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
-.no-icons .ms{color:transparent!important;background:currentColor;-webkit-mask:radial-gradient(circle,#000 35%,transparent 36%);border-radius:50%}
+.no-icons .ms{-webkit-text-fill-color:transparent;background:currentColor;-webkit-mask:radial-gradient(circle,#000 35%,transparent 36%);border-radius:50%}
 
 /* ---------------- site layout ---------------- */
 .site{display:flex;gap:28px;align-items:flex-start;padding:28px;max-width:1760px;margin:0 auto}
